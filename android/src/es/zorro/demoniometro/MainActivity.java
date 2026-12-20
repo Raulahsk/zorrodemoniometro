@@ -20,7 +20,7 @@ import android.webkit.WebViewClient;
 import org.json.JSONArray;
 
 /**
- * Carcasa mínima: abre la web del Zorrodemoniómetro a pantalla completa y le pasa
+ * Carcasa mínima: abre la web del Zorradeldemoniómetro a pantalla completa y le pasa
  * las teclas de volumen (que un navegador normal nunca entrega a una página).
  *   volumen +  -> sube 10      mantener volumen + -> alerta máxima
  *   volumen -  -> baja 10      mantener volumen - -> calma total

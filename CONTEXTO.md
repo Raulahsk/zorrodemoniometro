@@ -1,0 +1,181 @@
+# CONTEXTO: leer primero para retomar el proyecto (por ejemplo, después de un /clear)
+
+Actualizado el 21-12-2026. En este archivo está todo lo necesario para seguir sin el historial de la conversación.
+
+## 1. Qué es y para quién
+- Es una broma del grupo de amigos del usuario: «nos persiguen las zorras del demonio».
+- **Nombre oficial: «Zorradeldemoniómetro»**, en femenino; nombre corto «Zorrámetro». El usuario corrigió el antiguo «Zorrodemoniómetro». Usar SIEMPRE la forma femenina en los textos visibles.
+- Las URL, el repositorio, el paquete Android y los ids internos siguen con `zorrodemoniometro` / `zorro` para no romper enlaces (ver §8).
+- Es un medidor vertical en el móvil que se llena de abajo arriba y, al llegar a 100, lanza una «alerta absoluta aparente»: sirena, vibración, pantalla roja y ventanas de aviso.
+- Otro móvil lo controla en secreto.
+- **El usuario escribe en español: responder siempre en español.** Suele dar todos los permisos («haz lo necesario»).
+- Requisitos clave del usuario:
+  - cero fricción;
+  - funciona en cualquier móvil (iPhone y Android), desde un enlace y sin cobertura;
+  - **no tocar el diseño ni los controles que ya funcionan al añadir cosas.** Se quejó cuando un cambio del mando quitó el diseño anterior, y hubo que restaurarlo.
+
+## 2. Dónde está todo
+| Qué | Dónde |
+|---|---|
+| Código local | `C:\Users\Raul\Documents\zorrodemoniometro\` |
+| Repositorio (público) | https://github.com/Raulahsk/zorrodemoniometro (rama `main`) |
+| Web en producción (GitHub Pages, raíz de main) | https://raulahsk.github.io/zorrodemoniometro/ |
+| Mando | la misma URL con `#mando-<canal>` (sale en el QR de la pantalla de inicio) |
+| APK Android | https://github.com/Raulahsk/zorrodemoniometro/releases/download/app/zorrodemoniometro.apk (release `app`) |
+| Plan del juego pendiente | `PLAN-CAZA.md` (este repo) |
+| Memoria de Claude | `C:\Users\Raul\.claude\projects\C--Windows-System32\memory\zorrodemoniometro.md` |
+
+En git se usa el correo noreply de GitHub; no poner datos personales en ningún sitio. El pie de los commits es el que indique el sistema en cada sesión (Co-Authored-By / Claude-Session).
+
+## 3. Archivos
+- `index.html` (~1045 líneas): toda la app, con CSS y JS en línea dentro de un bloque `{ … }`.
+  - Pantalla de inicio (`#inicio`).
+  - Medidor (`#medidor`).
+  - Mando (`#mando`).
+  - Superposición del modo discreto (`#discreto`) y `#toast`.
+- `qrcode.js`: qrcode-generator (MIT) incluido en el repo.
+- `sw.js`: service worker «primero la caché y se actualiza de fondo».
+  - **Subir `const V = 'zdm-vN'` en cada despliegue.** Ahora mismo es `zdm-v6`.
+  - Los archivos nuevos se añaden a `BASE`.
+- `manifest.webmanifest`: PWA a pantalla completa, en vertical.
+- Iconos: `icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`.
+- `android/`: app WebView mínima.
+  - `AndroidManifest.xml`: paquete `es.zorro.demoniometro`, permisos INTERNET y VIBRATE, etiqueta «Zorrámetro».
+  - `src/es/zorro/demoniometro/MainActivity.java`.
+  - `res/mipmap-xxxhdpi/ic_launcher.png`.
+  - `build.sh`: compila sin Gradle con aapt2, javac, d8, zipalign y apksigner; API 34, minSdk 24.
+- `.github/workflows/android.yml`:
+  - se dispara al hacer push que toque `android/**` (o con workflow_dispatch);
+  - compila, firma y sube el APK a la release `app` con `--clobber`.
+- `version-claude-artifact.html`: primera versión, la que se hizo como artifact de claude.ai. Es antigua y no se usa.
+- `README.md`, `PLAN-CAZA.md`, este `CONTEXTO.md`.
+
+## 4. Cómo funciona (lo importante para tocarlo)
+
+**Vista según el hash:** `#mando` o `#mando-<canal 8–32 [a-z0-9]>` abre el mando; cualquier otra cosa, el medidor. Lo decide la función `ruta()`.
+
+**Estado y niveles:**
+- `st = {nivel, auto}`. `setNivel(v)` limita el valor a 0–100 y a 100 entra la alerta.
+- `BANDAS`, de 0 a 100: Zona tranquila → Algo huele raro → Zorra detectada → Peligro infernal → Zorra del demonio cerca → ¡¡Alerta máxima!!
+- `MSGS`: los textos de las ventanas de alerta.
+
+**Red:**
+- Cliente MQTT 3.1.1 mínimo sobre WSS, escrito a mano: `mqttCliente(url, alMsg, alEstado)`.
+- Dos servidores a la vez: `wss://broker.hivemq.com:8884/mqtt` y `wss://broker.emqx.io:8084/mqtt`. Los mensajes se deduplican por `id`.
+- Tema: `zorrodemoniometro/v1/<canal>`. **No cambiarlo**, porque los mandos ya emparejados dejarían de funcionar.
+- Mensajes JSON `{k, de, id, t, …}`:
+
+  | `k` | Quién lo envía | Notas |
+  |---|---|---|
+  | `set {n, a}` | el mando | **retenido**; el medidor ignora los retenidos con más de 10 min o ya aplicados |
+  | `falsa` | | falsa alarma |
+  | `ping` | el mando | |
+  | `hola {n, a}` | el medidor | |
+
+- `enviarEstado()` limita los envíos a uno cada 300 ms y manda siempre el último valor.
+
+**Audio en iOS** (suena con el interruptor de silencio puesto):
+- WebAudio con `navigator.audioSession.type = 'playback'`.
+- Un WAV silencioso de 8 s en bucle (`iniciarSilencio()`), que también activa Media Session.
+
+**Vibración en tres capas:**
+1. `navigator.vibrate`.
+2. El háptico de iOS 18 con un `<input type=checkbox switch>` oculto (`#hapLbl`).
+3. Un zumbido grave por el altavoz.
+
+En la app Android se usa `ZorroApp.vibrar(json)`.
+
+**Pantalla encendida:** Wake Lock y pantalla completa al pulsar «Activar sensor».
+
+**Controles del medidor (todos a la vez):**
+- Gestos secretos:
+  - toque arriba a la derecha: +;
+  - toque abajo a la izquierda: −;
+  - mantener 1 s en el centro: 100;
+  - doble toque en la barra: 0;
+  - 3 toques en el título: modo automático.
+- **Deslizar en vertical en cualquier parte:** `gestoVertical()`, con 14 px de zona muerta, sobre `document`.
+- **Teclas:**
+  - ↑ / RePág / + y `AudioVolumeUp` (175): +10;
+  - ↓ / AvPág / − y `AudioVolumeDown` (174): −10;
+  - Intro / espacio y `AudioVolumeMute`: 100;
+  - 0: 0.
+- **Auriculares y pantalla de bloqueo (Media Session):**
+  - siguiente: +;
+  - anterior: −;
+  - play/pausa: 100 (o 0 si ya está en 100);
+  - stop: 0.
+- **App Android:**
+  - las teclas de volumen llaman a `window.zdmTecla('up'|'down')`;
+  - mantener 700 ms llama a `'max'` / `'zero'`;
+  - solo «se come» las teclas mientras el medidor está activo (`ZorroApp.captura(bool)`);
+  - el User-Agent contiene «ZorroApp».
+
+**Mando:**
+- Panel con lectura y barra (`.mlect` / `.mbar`).
+- Botones: ¡Zorra ya!, Baja −10, Sube +10, Calma, Falsa alarma, Sensor automático y Modo discreto.
+- Justo debajo, el **slider «Nivel exacto» horizontal** con su %, que envía en directo mientras se arrastra. El usuario quería el slider **sin quitar nada** del diseño.
+- **Modo discreto:** pantalla negra.
+  - Deslizar: sube o baja, con vibración cada 10.
+  - Mantener 900 ms: 100.
+  - Doble toque: 0.
+  - Dos dedos 1 s o atrás: salir.
+
+**Pantalla de inicio:**
+- QR del mando y botón para compartir el enlace.
+- «Instalar como app», consejo para iOS.
+- En Android, enlace al APK (`#apkTip`); dentro de la app, el aviso `#appOk`.
+
+## 5. Cómo se prueba (lo que ya se ha usado)
+- Servidor local, por ejemplo `python -m http.server`, en la carpeta del repo.
+- Edge sin interfaz con `--remote-debugging-port` y un script CDP en Node:
+  - simular toques con `Input.dispatchTouchEvent`;
+  - ubicación y brújula con `Emulation.setGeolocationOverride` y `DeviceOrientation.setDeviceOrientationOverride`;
+  - capturas con `Page.captureScreenshot`.
+- Las pruebas anteriores estaban en la carpeta temporal de la sesión (`…\Temp\claude\s\…\scratchpad\cdp.mjs`, `swipe.mjs`, `slider2.mjs`). Puede que se hayan borrado: si es así, rehacerlas.
+- Abrir el medidor y el mando en dos pestañas para comprobar la sincronización real por MQTT.
+- Al terminar, parar solo los procesos que se hayan arrancado.
+- Después del push, comprobar que la web en producción sirve la nueva versión de `sw.js`.
+
+## 6. Qué está hecho (historial)
+1. **Medidor, mando por QR, PWA sin red, sonido y vibración** (commit 800359a).
+2. **Controles discretos:** deslizar, modo pantalla negra, auriculares y app Android con teclas de volumen (2114287).
+3. Slider vertical grande (47ffe15). **Se descartó** porque quitaba el diseño anterior.
+4. Se recuperó el diseño anterior y el slider horizontal en directo se añadió debajo de los botones (5f47088).
+5. Plan del juego «Caza a la Zorra del Demonio» en `PLAN-CAZA.md` (bad67e1).
+6. Cambio de nombre a «Zorradeldemoniómetro» y este `CONTEXTO.md`.
+
+No probado en móviles reales: teclas de volumen en la app, botones de auriculares y háptico de iOS. Pedir al usuario que lo pruebe si surge.
+
+## 7. Qué falta (en orden)
+1. **Construir el juego siguiendo `PLAN-CAZA.md`**, fase por fase:
+   - **Fase 0:** sacar `red.js`, `sonidos.js` y `sensores.js` y crear `cripto.js`, sin cambios visibles.
+   - **Fase 1:** el juego jugable.
+   - Después las fases 2, 3 y 4.
+
+   Cada fase tiene en el plan sus criterios de «terminado». Empezar por la primera que no esté hecha y marcarla aquí al acabar.
+2. **App Android para el juego:**
+   - permisos de ubicación y cámara;
+   - `onGeolocationPermissionsShowPrompt` y `onPermissionRequest`;
+   - permitir abrir `caza.html`.
+
+   Al hacer push en `android/**` se recompila sola.
+3. **Firma estable del APK.**
+   - Hoy cada compilación genera una clave nueva, así que para actualizar hay que desinstalar la app primero.
+   - La solución es crear un keystore, guardarlo en un sitio seguro (por ejemplo `C:\Users\Raul\Documents\zorrodemoniometro-firma\`) y meterlo como secretos del repositorio: `ANDROID_KEYSTORE_B64` y `ANDROID_KEYSTORE_PASS`.
+   - El modo automático de Claude **bloqueó** esto. Hace falta pedir permiso explícito al usuario antes de crear los secretos.
+4. Opcional: actualizar las acciones del workflow (`checkout@v4` y `setup-java@v4` avisan de que Node 20 está obsoleto).
+
+## 8. Decisiones abiertas
+- **¿Renombrar también la URL y el repositorio a `zorradeldemoniometro`?** No se ha hecho. GitHub Pages **no redirige** al renombrar, así que dejarían de funcionar:
+  - los QR y enlaces ya compartidos;
+  - las apps instaladas en la pantalla de inicio;
+  - la URL que carga la app Android.
+
+  Si el usuario lo quiere, hay que:
+  1. renombrar el repositorio;
+  2. cambiar las URL en `index.html`, `MainActivity.java`, `README.md`, el workflow y los planes;
+  3. opcionalmente, dejar el repositorio viejo como redirección: un `index.html` con `location.replace` que conserve el `#hash`.
+
+  Preguntar antes de hacerlo.
+- El nombre del APK y el paquete Android (`es.zorro.demoniometro`) se dejan como están. Cambiar el paquete obliga a reinstalar la app.

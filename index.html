@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zorrodemoniómetro</title>
+<title>Zorradeldemoniómetro</title>
 <meta name="description" content="Detector portátil de zorras del demonio. Abre, activa y que suenen las alarmas.">
 <meta name="theme-color" id="themeColor" content="#12060a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Zorrómetro">
-<meta property="og:title" content="Zorrodemoniómetro">
+<meta name="apple-mobile-web-app-title" content="Zorrámetro">
+<meta property="og:title" content="Zorradeldemoniómetro">
 <meta property="og:description" content="Detector portátil de zorras del demonio.">
 <meta property="og:image" content="icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -185,7 +185,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
 <section id="inicio" class="pad">
   <div class="caja">
     <svg class="zorroGrande" viewBox="0 0 200 190" aria-hidden="true"><use href="#zorro"/></svg>
-    <h1>Zorrodemoniómetro</h1>
+    <h1>Zorradeldemoniómetro</h1>
     <p>Detector portátil de zorras del demonio. Calibrado en el infierno, homologado por nadie.</p>
     <button id="activar" type="button">Activar sensor</button>
     <label class="check"><input id="sonido" type="checkbox" checked> Con sonido y vibración</label>
@@ -225,7 +225,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
 <!-- Medidor -->
 <main id="medidor" class="pad" hidden>
   <header>
-    <h1 id="titulo">Zorrodemoniómetro</h1>
+    <h1 id="titulo">Zorradeldemoniómetro</h1>
     <p class="estado"><i id="estadoLuz"></i><span id="estadoTxt">Modo autónomo</span></p>
   </header>
 
@@ -287,12 +287,12 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
 <!-- Mando -->
 <main id="mando" class="pad" hidden>
   <div class="mwrap">
-    <h1>Mando del zorrodemoniómetro</h1>
+    <h1>Mando del zorradeldemoniómetro</h1>
 
     <section id="mSin" class="panel ayuda" hidden>
       <h2>Este móvil aún no está emparejado</h2>
       <ol>
-        <li>Abre el zorrodemoniómetro en el otro móvil.</li>
+        <li>Abre el zorradeldemoniómetro en el otro móvil.</li>
         <li>Escanea con la cámara de este móvil el código QR que sale en su pantalla de inicio.</li>
       </ol>
       <p>También vale que te envíen el enlace del mando por el chat.</p>
@@ -663,7 +663,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
     } catch (e) {}
     const ms = navigator.mediaSession;
     if (!ms) return;
-    try { ms.metadata = new MediaMetadata({ title: 'Zorrodemoniómetro', artist: 'Antena satánica', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] }); } catch (e) {}
+    try { ms.metadata = new MediaMetadata({ title: 'Zorradeldemoniómetro', artist: 'Antena satánica', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] }); } catch (e) {}
     const accion = (a, f) => { try { ms.setActionHandler(a, f); } catch (e) {} };
     const seguir = () => { if (silencio && silencio.paused) silencio.play().catch(() => {}); try { ms.playbackState = 'playing'; } catch (e) {} };
     const alterna = () => { teclaRemota(st.nivel >= 100 ? 'zero' : 'max'); seguir(); };
@@ -950,7 +950,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
   $('compartir').onclick = async () => {
     const url = urlMando(canalMedidor);
     try {
-      if (navigator.share) { await navigator.share({ title: 'Mando del zorrodemoniómetro', text: 'Ábrelo y serás el mando del zorrodemoniómetro 😈', url }); return; }
+      if (navigator.share) { await navigator.share({ title: 'Mando del zorradeldemoniómetro', text: 'Ábrelo y serás el mando del zorradeldemoniómetro 😈', url }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(url); toast('Enlace copiado. Pégalo en el chat.'); }
     catch (e) { window.prompt('Copia este enlace:', url); }
@@ -990,10 +990,10 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
       const c = mm[1] || LS.get('zdm-mando');
       if (antes !== 'mando') enviado = false;
       conectar(c && /^[a-z0-9]{8,32}$/.test(c) ? c : null);
-      document.title = 'Mando · Zorrodemoniómetro';
+      document.title = 'Mando · Zorradeldemoniómetro';
     } else {
       conectar(canalMedidor);
-      document.title = 'Zorrodemoniómetro';
+      document.title = 'Zorradeldemoniómetro';
     }
     if (antes !== vista && conn === 'ok') alConectar();
     $('inicio').hidden = vista !== 'medidor' || activo;

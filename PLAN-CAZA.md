@@ -1,8 +1,10 @@
-# Plan: «Caza a la Zorra del Demonio» y extras del Zorrodemoniómetro
+# Plan: «Caza a la Zorra del Demonio» y extras del Zorradeldemoniómetro
 
-Estado: **pendiente de construir**. Escrito el 21-12-2026.
+Estado: **pendiente de construir**. Escrito el 21-12-2026. Antes de empezar, lee `CONTEXTO.md`: describe cómo está hecha la app hoy, qué funciona y las reglas del proyecto.
 
-Este documento es el plan completo para añadir un juego de proximidad al Zorrodemoniómetro (pilla-pilla, Marco Polo, «encuentra a la zorra»). También recoge más bromas para el medidor. La prioridad es que funcione igual de bien en iPhone y en Android, con la menor fricción posible.
+Progreso: Fase 0 ☐ · Fase 1 ☐ · Fase 2 ☐ · Fase 3 ☐ · Fase 4 ☐
+
+Este documento es el plan completo para añadir un juego de proximidad al Zorradeldemoniómetro (pilla-pilla, Marco Polo, «encuentra a la zorra»). También recoge más bromas para el medidor. La prioridad es que funcione igual de bien en iPhone y en Android, con la menor fricción posible.
 
 ---
 
@@ -86,7 +88,7 @@ Después aparece una lista de comprobación con ✅ o ⚠️, y un consejo para 
 Ningún aviso bloquea el juego. Sin GPS se juega con Marco Polo, y sin brújula la flecha no aparece.
 
 ### 3.3 Pantalla del cazador
-- **El zorrodemoniómetro como radar.** Reutiliza el tubo del medidor y se llena según la distancia a la zorra más cercana:
+- **El zorradeldemoniómetro como radar.** Reutiliza el tubo del medidor y se llena según la distancia a la zorra más cercana:
   - Lejísimos: más de 150 m.
   - Frío: 80–150 m.
   - Templado: 40–80 m.
@@ -264,7 +266,7 @@ Respeta el modo silencio del juego: un botón quita la voz.
 
 ---
 
-## 8. Más bromas para el Zorrodemoniómetro (sin juego)
+## 8. Más bromas para el Zorradeldemoniómetro (sin juego)
 Se lanzan desde el mando y funcionan también en iPhone:
 - 📞 **Llamada entrante falsa** de «ZORRA DEL DEMONIO»: pantalla de llamada a pantalla completa, tono y vibración, con «Rechazar» que no rechaza nada.
 - 🔔 **Avisos falsos del sistema:** *«Zorra del Demonio quiere acceder a tu ubicación»*, con «Permitir» y «Permitir siempre». También *«Batería poseída: 666 %»*.
