@@ -26,3 +26,19 @@ El mando necesita internet. El medidor, no: tiene gestos secretos.
 - Un único `index.html`, sin dependencias salvo `qrcode.js` (Kazuhiko Arase, licencia MIT).
 - El mando y el medidor se comunican por MQTT sobre WebSocket a través de servidores públicos gratuitos (HiveMQ y EMQX, los dos a la vez). Cada medidor usa un canal aleatorio; solo viajan números del 0 al 100.
 - `sw.js` guarda la app en el móvil para abrirla sin red.
+
+## Controles discretos
+
+- **Deslizar el dedo** hacia arriba o hacia abajo en cualquier parte del medidor: sube o baja, como un scroll.
+- **Mando en modo discreto**: pulsa «Modo discreto: pantalla negra» en el mando. La pantalla se queda negra, como apagada.
+  - Deslizar arriba o abajo: sube o baja.
+  - Mantener 1 s: alerta.
+  - Doble toque: calma.
+  - Dos dedos 1 s (o atrás): salir.
+- **Auriculares o cascos Bluetooth, y controles de música de la pantalla de bloqueo**: siguiente sube, anterior baja, play/pausa da alerta o calma.
+- **Teclas de volumen**: los navegadores no dejan a las webs leerlas. Para eso está la app de Android ([descargar APK](https://github.com/Raulahsk/zorrodemoniometro/releases/download/app/zorrodemoniometro.apk)), que abre la misma web.
+  - Volumen +: sube.
+  - Volumen −: baja.
+  - Mantener volumen +: alerta.
+  - Mantener volumen −: calma.
+  - En iPhone no es posible: Apple no deja a ninguna app que no sea la cámara usar los botones de volumen así.

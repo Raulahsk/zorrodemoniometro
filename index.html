@@ -85,6 +85,14 @@ details ul{margin:0;padding-left:20px}
 #nivelSub{margin:6px 0 0;color:var(--dim)}
 .zona{position:fixed;width:100px;height:100px;z-index:60}
 #zSube{top:0;right:0}#zBaja{bottom:0;left:0}
+html,body{overscroll-behavior:none}
+#medidor,#alerta,.zona{touch-action:none}
+/* modo discreto del mando: pantalla negra, como si el móvil estuviera apagado */
+#discreto{position:fixed;inset:0;z-index:200;background:#000;touch-action:none;display:none;cursor:none}
+#discreto.on{display:block}
+#dNum{position:absolute;left:0;right:0;bottom:16%;text-align:center;font:700 15px Rubik,system-ui,sans-serif;color:#262626;opacity:0;transition:opacity .8s}
+#dNum.ver{opacity:1;transition:none}
+#bDiscreto{grid-column:1/-1;background:#000;border-color:#333}
 
 /* ---------- alerta ---------- */
 .alerta{position:fixed;inset:0;z-index:40;display:none;place-items:center;grid-template-rows:auto auto;align-content:center;gap:14px;background:#ff0033;animation:flash .34s steps(2,jump-none) infinite;overflow:hidden}
@@ -189,17 +197,22 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
 
     <button id="instalar" class="btn2" type="button" hidden>Instalar como app</button>
     <p id="iosTip" class="tip" hidden>Truco: pulsa Compartir y luego «Añadir a pantalla de inicio». Se abrirá a pantalla completa y funcionará sin cobertura.</p>
+    <p id="apkTip" class="tip" hidden>¿Quieres subirlo y bajarlo con las teclas de volumen? <a href="https://github.com/Raulahsk/zorrodemoniometro/releases/download/app/zorrodemoniometro.apk">Descarga la app para Android</a>.</p>
+    <p id="appOk" class="tip" hidden>Teclas de volumen activas: volumen + sube, volumen − baja. Mantener pulsado volumen + = alerta, volumen − = calma.</p>
     <a id="irMando" class="mandoLink" href="#mando" hidden>Abrir el mando de este móvil</a>
 
     <details>
       <summary>Trucos secretos</summary>
       <ul>
+        <li>Deslizar el dedo hacia arriba o hacia abajo en cualquier parte de la pantalla: sube o baja, como un scroll.</li>
         <li>Toque en la esquina de arriba a la derecha: sube.</li>
         <li>Toque en la esquina de abajo a la izquierda: baja.</li>
         <li>Mantener el dedo 1 segundo en el centro: alerta máxima.</li>
         <li>Doble toque en la barra (o en la alerta): calma total.</li>
         <li>Tres toques en el título: modo sensor automático.</li>
         <li>Teclado o clicker Bluetooth: ↑ / RePág sube, ↓ / AvPág baja, Intro alerta, 0 calma.</li>
+        <li>Auriculares o cascos Bluetooth, y los controles de música de la pantalla de bloqueo: siguiente sube, anterior baja, play/pausa = alerta o calma.</li>
+        <li>App de Android: teclas de volumen (mantener volumen + = alerta, volumen − = calma).</li>
         <li>Todo esto funciona sin cobertura.</li>
       </ul>
     </details>
@@ -297,7 +310,9 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
         <button id="bCalma" type="button">Calma</button>
         <button id="bFalsa" type="button">Falsa alarma</button>
         <button id="bAuto" type="button" aria-pressed="false">Sensor automático: no</button>
+        <button id="bDiscreto" type="button">Modo discreto: pantalla negra</button>
       </section>
+      <p class="tip">Modo discreto: la pantalla se queda negra, como apagada. Desliza el dedo hacia arriba o hacia abajo en cualquier sitio para subir o bajar. Mantén el dedo 1 segundo = alerta. Doble toque = calma. Para salir, mantén dos dedos 1 segundo (o el botón atrás).</p>
 
       <section class="panel slider" style="margin-top:16px">
         <label for="mSlider">Nivel exacto</label>
@@ -317,6 +332,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
   </div>
 </main>
 
+<div id="discreto" aria-hidden="true"><div id="dNum">0</div></div>
 <div id="toast" role="status" hidden></div>
 
 <script src="qrcode.js"></script>
@@ -365,7 +381,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
   /* ---------- audio ---------- */
   let ac = null, master = null, ruido = null, sirena = null, silencio = null;
   function silencioWav() {
-    const sr = 8000, n = sr / 2, b = new ArrayBuffer(44 + n), v = new DataView(b);
+    const sr = 8000, n = sr * 8, b = new ArrayBuffer(44 + n), v = new DataView(b);
     const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
     w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
     v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
@@ -377,11 +393,6 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
   function initAudio() {
     // iPhone: que suene aunque el interruptor de silencio esté puesto.
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-    try {
-      silencio = new Audio(silencioWav());
-      silencio.loop = true; silencio.setAttribute('playsinline', '');
-      const p = silencio.play(); if (p && p.catch) p.catch(() => {});
-    } catch (e) {}
     try {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       master = ac.createGain(); master.gain.value = 0.6; master.connect(ac.destination);
@@ -441,7 +452,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
   function vibrar(p) {
     vibTimers.forEach(clearTimeout); vibTimers = [];
     if (!sonido && p) return;
-    try { navigator.vibrate && navigator.vibrate(p); } catch (e) {}
+    try { if (window.ZorroApp) ZorroApp.vibrar(JSON.stringify(Array.isArray(p) ? p : [p || 0])); else if (navigator.vibrate) navigator.vibrate(p); } catch (e) {}
     const pat = Array.isArray(p) ? p : (p ? [p] : []);
     let at = 0;
     pat.forEach((ms, i) => {
@@ -582,6 +593,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
   let ultUp = 0;
   function dobleToque() {
     const t = performance.now();
+    if (t - finGesto < 400) return;   // acaba de deslizar: no es un toque
     if (t - ultUp < 350) { ultUp = 0; clearFalsa(); setNivel(0); } else ultUp = t;
   }
   $('tuboWrap').addEventListener('pointerup', dobleToque);
@@ -594,13 +606,82 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
     if (toques.length >= 3) { toques = []; st.auto = !st.auto; blip(st.auto ? 1200 : 300); pintar(); }
   });
 
-  /* ---------- teclado / clicker Bluetooth ---------- */
+  /* ---------- deslizar arriba/abajo en cualquier parte de la pantalla ---------- */
+  // Funciona como un scroll: dedo hacia arriba sube, hacia abajo baja. Media pantalla = 100 puntos.
+  let finGesto = 0;
+  function gestoVertical(el, puede, alMover, alFin) {
+    let id = null, x0 = 0, y0 = 0, base = 0, moviendo = false;
+    el.addEventListener('pointerdown', e => {
+      if (!puede() || id !== null) return;
+      id = e.pointerId; x0 = e.clientX; y0 = e.clientY; moviendo = false;
+    }, true);
+    el.addEventListener('pointermove', e => {
+      if (e.pointerId !== id) return;
+      const dy = y0 - e.clientY;
+      if (!moviendo) {
+        if (Math.abs(dy) < 14 || Math.abs(dy) < Math.abs(e.clientX - x0)) return;
+        moviendo = true; y0 = e.clientY; base = st.nivel;
+        return;
+      }
+      const v = clamp(Math.round(base + dy / (innerHeight * 0.5) * 100));
+      if (v !== st.nivel) alMover(v);
+    }, true);
+    const fin = e => {
+      if (e.pointerId !== id) return;
+      id = null;
+      if (moviendo) { finGesto = performance.now(); alFin && alFin(); }
+    };
+    el.addEventListener('pointerup', fin, true);
+    el.addEventListener('pointercancel', fin, true);
+  }
+  gestoVertical(document, () => vista === 'medidor' && activo,
+    v => { clearFalsa(); setNivel(v); });
+
+  /* ---------- botones físicos: volumen (app Android), auriculares, pantalla de bloqueo ---------- */
+  // La app de Android llama a window.zdmTecla('up' | 'down' | 'max' | 'zero') con las teclas de volumen.
+  function teclaRemota(t) {
+    if (vista !== 'medidor' || !activo) return;
+    clearFalsa();
+    if (t === 'up') setNivel(st.nivel + 10);
+    else if (t === 'down') setNivel(st.nivel - 10);
+    else if (t === 'max') setNivel(100);
+    else if (t === 'zero') { st.auto = false; setNivel(0); }
+    pintar();
+  }
+  window.zdmTecla = teclaRemota;
+
+  // Pista de audio silenciosa en bucle: mantiene vivo el audio y hace que los botones de
+  // auriculares/cascos Bluetooth y los controles de la pantalla de bloqueo lleguen aquí.
+  function iniciarSilencio() {
+    try {
+      if (!silencio) { silencio = new Audio(silencioWav()); silencio.loop = true; silencio.setAttribute('playsinline', ''); }
+      const p = silencio.play(); if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+    const ms = navigator.mediaSession;
+    if (!ms) return;
+    try { ms.metadata = new MediaMetadata({ title: 'Zorrodemoniómetro', artist: 'Antena satánica', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] }); } catch (e) {}
+    const accion = (a, f) => { try { ms.setActionHandler(a, f); } catch (e) {} };
+    const seguir = () => { if (silencio && silencio.paused) silencio.play().catch(() => {}); try { ms.playbackState = 'playing'; } catch (e) {} };
+    const alterna = () => { teclaRemota(st.nivel >= 100 ? 'zero' : 'max'); seguir(); };
+    accion('nexttrack', () => teclaRemota('up'));
+    accion('previoustrack', () => teclaRemota('down'));
+    accion('seekforward', () => teclaRemota('up'));
+    accion('seekbackward', () => teclaRemota('down'));
+    accion('play', alterna);
+    accion('pause', alterna);
+    accion('stop', () => { teclaRemota('zero'); seguir(); });
+    seguir();
+  }
+
+  /* ---------- teclado / clicker Bluetooth (y teclas de volumen si el navegador las deja pasar) ---------- */
   document.addEventListener('keydown', e => {
     if (vista !== 'medidor' || !activo) return;
-    const k = e.key;
-    if (k === 'ArrowUp' || k === 'PageUp' || k === '+' || k === '=' || k === 'ArrowRight') setNivel(st.nivel + 10);
-    else if (k === 'ArrowDown' || k === 'PageDown' || k === '-' || k === 'ArrowLeft') setNivel(st.nivel - 10);
-    else if (k === 'Enter' || k === ' ' || k === 'MediaPlayPause') setNivel(100);
+    const k = e.key, kc = e.keyCode;
+    if (k === 'ArrowUp' || k === 'PageUp' || k === '+' || k === '=' || k === 'ArrowRight' || k === 'AudioVolumeUp' || k === 'VolumeUp' || kc === 175) setNivel(st.nivel + 10);
+    else if (k === 'ArrowDown' || k === 'PageDown' || k === '-' || k === 'ArrowLeft' || k === 'AudioVolumeDown' || k === 'VolumeDown' || kc === 174) setNivel(st.nivel - 10);
+    else if (k === 'Enter' || k === ' ' || k === 'MediaPlayPause' || k === 'AudioVolumeMute' || kc === 173) setNivel(100);
+    else if (k === 'MediaTrackNext') setNivel(st.nivel + 10);
+    else if (k === 'MediaTrackPrevious') setNivel(st.nivel - 10);
     else if (k === '0' || k === 'Escape') setNivel(0);
     else if (k === 'a' || k === 'A') { st.auto = !st.auto; pintar(); }
     else return;
@@ -790,7 +871,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
     envT = setTimeout(() => { envUlt = Date.now(); enviar({ k: 'set', n: st.nivel, a: st.auto }, true); },
       Math.max(0, 300 - (Date.now() - envUlt)));
   }
-  const toque = () => { try { navigator.vibrate && navigator.vibrate(20); } catch (e) {} };
+  const toque = () => { try { if (window.ZorroApp) ZorroApp.vibrar('[20]'); else if (navigator.vibrate) navigator.vibrate(20); } catch (e) {} };
   function accion(fn) { return () => { toque(); clearFalsa(); fn(); enviarEstado(); }; }
   $('bYa').onclick = accion(() => setNivel(100));
   $('bMas').onclick = accion(() => setNivel(st.nivel + 10));
@@ -798,6 +879,56 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
   $('bCalma').onclick = accion(() => { st.auto = false; setNivel(0); });
   $('bAuto').onclick = accion(() => { st.auto = !st.auto; renderMando(); });
   $('bFalsa').onclick = () => { toque(); enviado = true; falsa(); enviar({ k: 'falsa' }); };
+  /* ---------- modo discreto del mando ---------- */
+  const disc = $('discreto'), dNum = $('dNum');
+  let discOn = false, dTimer = 0, dLp = 0, dDos = 0, dUlt = 0, dDecena = 0;
+  const dedos = new Set();
+  function dVer() {
+    dNum.textContent = st.nivel;
+    dNum.classList.add('ver');
+    clearTimeout(dTimer); dTimer = setTimeout(() => dNum.classList.remove('ver'), 700);
+  }
+  function discreto(on) {
+    if (on === discOn) return;
+    discOn = on; disc.classList.toggle('on', on); dedos.clear();
+    if (on) {
+      history.pushState({ discreto: 1 }, '');
+      try { const p = root.requestFullscreen && root.requestFullscreen({ navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+      pedirWake();
+      dDecena = Math.floor(st.nivel / 10);
+    } else {
+      try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+      if (history.state && history.state.discreto) history.back();
+    }
+  }
+  $('bDiscreto').onclick = () => { toque(); discreto(true); };
+  addEventListener('popstate', () => { if (discOn && !(history.state && history.state.discreto)) discreto(false); });
+  gestoVertical(disc, () => discOn && dedos.size <= 1, v => {
+    clearTimeout(dLp); clearFalsa(); setNivel(v); enviarEstado(); dVer();
+    const d = Math.floor(v / 10); if (d !== dDecena) { dDecena = d; toque(); }
+  });
+  disc.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    dedos.add(e.pointerId);
+    clearTimeout(dLp); clearTimeout(dDos);
+    if (dedos.size >= 2) { dDos = setTimeout(() => { toque(); discreto(false); }, 1000); return; }
+    const x = e.clientX, y = e.clientY;
+    dLp = setTimeout(() => { toque(); clearFalsa(); setNivel(100); enviarEstado(); dVer(); }, 900);
+    disc.onpointermove = ev => { if (Math.hypot(ev.clientX - x, ev.clientY - y) > 15) clearTimeout(dLp); };
+  });
+  const dSuelta = e => {
+    dedos.delete(e.pointerId);
+    clearTimeout(dLp); if (dedos.size < 2) clearTimeout(dDos);
+    if (e.type !== 'pointerup' || dedos.size) return;
+    const t = performance.now();
+    if (t - finGesto < 400) return;
+    if (t - dUlt < 350) { dUlt = 0; toque(); clearFalsa(); st.auto = false; setNivel(0); enviarEstado(); dVer(); }
+    else dUlt = t;
+  };
+  disc.addEventListener('pointerup', dSuelta);
+  disc.addEventListener('pointercancel', dSuelta);
+  disc.addEventListener('contextmenu', e => e.preventDefault());
+
   $('mSlider').addEventListener('input', e => { clearFalsa(); setNivel(e.target.value); });
   $('mSlider').addEventListener('change', e => { setNivel(e.target.value); enviarEstado(); });
 
@@ -836,7 +967,12 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
   };
   const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const enApp = /ZorroApp/.test(navigator.userAgent);
+  const android = /android/i.test(navigator.userAgent);
   $('iosTip').hidden = !(ios && !standalone);
+  $('apkTip').hidden = !(android && !enApp);
+  $('appOk').hidden = !enApp;
+  if (enApp) addEventListener('beforeinstallprompt', () => { $('instalar').hidden = true; });
   if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 
   /* ---------- vistas ---------- */
@@ -859,6 +995,8 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
     $('medidor').hidden = vista !== 'medidor' || !activo;
     $('mando').hidden = vista !== 'mando';
     $('irMando').hidden = !LS.get('zdm-mando');
+    // App de Android: solo se "comen" las teclas de volumen con el medidor en marcha.
+    try { if (window.ZorroApp) ZorroApp.captura(vista === 'medidor' && activo); } catch (e) {}
     textos();
     syncEfectos();
     pintar();
@@ -876,6 +1014,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
   $('activar').onclick = () => {
     sonido = $('sonido').checked;
     if (sonido && !ac) initAudio();
+    iniciarSilencio();
     activo = true;
     try { const p = root.requestFullscreen && root.requestFullscreen({ navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) {}
     pedirWake();
