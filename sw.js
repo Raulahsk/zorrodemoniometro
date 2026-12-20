@@ -1,5 +1,5 @@
 // Guarda la app en el móvil para que abra sin cobertura.
-const V = 'zdm-v3';
+const V = 'zdm-v4';
 const BASE = ['./', './index.html', './qrcode.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
