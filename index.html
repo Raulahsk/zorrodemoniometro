@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zorrodemoniómetro</title>
+<meta name="description" content="Detector portátil de zorras del demonio. Abre, activa y que suenen las alarmas.">
+<meta name="theme-color" id="themeColor" content="#12060a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zorrómetro">
+<meta property="og:title" content="Zorrodemoniómetro">
+<meta property="og:description" content="Detector portátil de zorras del demonio.">
+<meta property="og:image" content="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#12060a;--panel:#1e0a10;--line:#4a1820;--ink:#fff3e8;--dim:#d7b4aa;--fuego:#ff2a2a;--c:#39d353;--g:0;--fy:88%}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 100%,#3a0c12 0%,var(--bg) 62%) fixed,var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-touch-callout:none}
+h1,h2,.pct,.nivel,.big{font-family:Bungee,Impact,"Arial Black",sans-serif;font-weight:400}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+a{color:var(--dim)}
+.pad{padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+
+/* ---------- inicio ---------- */
+#inicio{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;overflow:auto;text-align:center}
+#inicio .caja{margin:auto 0;width:100%;max-width:460px;display:grid;gap:18px;justify-items:center}
+#inicio .zorroGrande{width:min(170px,42vw);filter:drop-shadow(0 0 30px rgba(255,42,42,.55))}
+#inicio h1{margin:0;overflow-wrap:anywhere;font-size:clamp(20px,7vw,44px);line-height:1.05;color:#ff5a1f;text-shadow:0 0 18px rgba(255,60,30,.6)}
+#inicio p{margin:0;color:var(--dim);max-width:34ch}
+#activar{min-height:72px;padding:0 36px;border:0;border-radius:999px;background:var(--fuego);color:#fff;font-family:Bungee,Impact,sans-serif;font-size:23px;box-shadow:0 0 44px rgba(255,42,42,.6);animation:latido 1.4s ease-in-out infinite}
+@keyframes latido{50%{transform:scale(1.05);box-shadow:0 0 70px rgba(255,42,42,.85)}}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--dim)}
+.check input{width:22px;height:22px;accent-color:var(--fuego)}
+.tarjeta{width:100%;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:12px;justify-items:center}
+.tarjeta h2{margin:0;font-size:18px;color:#ff9500}
+#qr{width:min(210px,58vw);aspect-ratio:1;background:#fff;border-radius:12px;overflow:hidden}
+#qr svg{display:block;width:100%;height:100%}
+.btn2{min-height:52px;padding:0 22px;border-radius:999px;border:2px solid #ff9500;background:transparent;color:#fff;font-weight:800;font-size:17px}
+.btn3{min-height:44px;padding:0 10px;border:0;background:none;color:var(--dim);text-decoration:underline;font-size:15px}
+.mandoLink{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.tip{font-size:15px}
+details{text-align:left;color:var(--dim);max-width:40ch}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+details ul{margin:0;padding-left:20px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:12px;font-weight:600;z-index:100;width:max-content;max-width:90vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+
+/* ---------- medidor ---------- */
+#medidor{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:600px;margin:0 auto}
+#medidor header{text-align:center}
+#titulo{margin:0;overflow-wrap:anywhere;font-size:clamp(20px,7vw,40px);line-height:1.05;color:#ff5a1f;text-shadow:0 0 16px rgba(255,60,30,.55)}
+.estado{margin:4px 0 0;font-size:13px;color:var(--dim);display:flex;gap:8px;justify-content:center;align-items:center}
+.estado i{width:9px;height:9px;border-radius:50%;background:#666;display:inline-block}
+.estado i.on{background:#39d353;box-shadow:0 0 8px #39d353}
+.cuerpo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding:12px 0;min-height:0}
+.tuboWrap{display:grid;grid-template-columns:auto 66px;gap:8px;min-height:0}
+.escala{position:relative;width:76px}
+.escala span{position:absolute;right:0;transform:translateY(50%);font-size:13px;color:var(--dim);white-space:nowrap}
+.tubo{position:relative;border:3px solid #ffe3d6;border-radius:34px 34px 14px 14px;background:#0a0305;overflow:hidden;box-shadow:0 0 calc(8px + var(--g)*44px) var(--c),inset 0 0 18px #000}
+.relleno{position:absolute;left:0;right:0;bottom:0;height:0;overflow:hidden}
+.grad{position:absolute;left:0;right:0;bottom:0;height:400px;background:linear-gradient(to top,#39d353,#ffd400 30%,#ff9500 50%,#ff5a1f 70%,#ff1f3d 90%,#ff0033)}
+.tubo::after{content:"";position:absolute;inset:0 50% 0 0;background:repeating-linear-gradient(to top,transparent 0 calc(10% - 2px),rgba(255,255,255,.4) calc(10% - 2px) 10%);pointer-events:none}
+.tubo::before{content:"";position:absolute;top:6%;bottom:6%;right:12px;width:8px;border-radius:4px;background:rgba(255,255,255,.18);z-index:1}
+.lado{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;min-height:0}
+.radar{position:relative;border-radius:22px;overflow:hidden;border:2px solid var(--line);background:radial-gradient(circle at 50% 118%,rgba(255,40,40,calc(.12 + var(--g)*.55)),transparent 72%),repeating-radial-gradient(circle at 50% 110%,transparent 0 26px,rgba(255,120,80,.13) 26px 28px),#0b0406}
+.radar small{position:absolute;top:10px;left:12px;font-size:13px;color:var(--dim);z-index:1}
+.radar svg{position:absolute;left:8%;width:84%;bottom:0;transform:translateY(var(--fy))}
+.ojo{fill:color-mix(in srgb,#ff1a1a calc(var(--g)*100%),#4a1010);filter:drop-shadow(0 0 calc(var(--g)*9px) #ff2020)}
+.lecturas{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lecturas div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.lecturas dt{font-size:13px;color:var(--dim)}
+.lecturas dd{margin:0;font-weight:800;font-size:clamp(17px,4.8vw,22px);font-variant-numeric:tabular-nums}
+#medidor footer{text-align:center}
+.pct{font-size:clamp(52px,17vw,100px);line-height:1;color:var(--c);text-shadow:0 0 24px var(--c);font-variant-numeric:tabular-nums}
+.nivel{font-size:clamp(20px,6.6vw,34px);line-height:1.05;color:var(--c)}
+#nivelSub{margin:6px 0 0;color:var(--dim)}
+.zona{position:fixed;width:100px;height:100px;z-index:60}
+#zSube{top:0;right:0}#zBaja{bottom:0;left:0}
+
+/* ---------- alerta ---------- */
+.alerta{position:fixed;inset:0;z-index:40;display:none;place-items:center;grid-template-rows:auto auto;align-content:center;gap:14px;background:#ff0033;animation:flash .34s steps(2,jump-none) infinite;overflow:hidden}
+body.alerta-on .alerta{display:grid}
+@keyframes flash{0%{background:#ff0033}100%{background:#160004}}
+.alertaTxt{position:relative;z-index:1;text-align:center;color:#fff;font-family:Bungee,Impact,sans-serif;padding:16px;animation:temblor .11s infinite;text-shadow:3px 3px 0 #000}
+.alertaTxt svg{width:min(36vw,220px);max-height:22vh;animation:pulso .5s ease-in-out infinite alternate}
+.alertaTxt b{display:block;font-weight:400;font-size:clamp(40px,14vw,92px);line-height:1}
+.alertaTxt span{display:block;font-size:clamp(26px,9vw,62px);line-height:1.05}
+@keyframes temblor{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-6px,3px) rotate(-1.5deg)}50%{transform:translate(5px,-4px) rotate(1deg)}75%{transform:translate(-3px,-2px) rotate(1.5deg)}}
+@keyframes pulso{to{transform:scale(1.15)}}
+#pops{position:absolute;inset:0;pointer-events:none;z-index:2}
+.pop{position:absolute;width:min(250px,68vw);background:#fff;color:#111;border:3px solid #000;box-shadow:6px 6px 0 #000;font-weight:600;font-size:15px;animation:aparece .15s ease-out}
+.pop b{display:block;background:#ff0033;color:#fff;padding:4px 8px;font-family:Bungee,Impact,sans-serif;font-weight:400}
+.pop span{display:block;padding:8px 10px 4px}
+.pop i{display:block;margin:4px 10px 10px auto;width:max-content;border:2px solid #000;padding:2px 12px;font-style:normal;background:#ddd}
+@keyframes aparece{from{transform:scale(.3)}}
+.sistema{position:relative;z-index:3;width:min(360px,88vw);background:rgba(245,245,247,.96);color:#111;border-radius:22px;padding:14px 16px 12px;box-shadow:0 20px 60px rgba(0,0,0,.6);font-size:15px;text-align:left;animation:sacude .5s infinite}
+.sisCab{display:flex;align-items:center;gap:8px;font-size:13px;color:#555;font-weight:600}
+.sisCab i{width:22px;height:22px;border-radius:6px;background:#ff0033;display:inline-block;box-shadow:inset 0 0 0 4px #fff3}
+.sistema strong{display:block;margin:6px 0 2px;font-size:17px}
+.sistema p{margin:0 0 6px}
+.sistema small{display:block;font-weight:800;color:#c00018;font-size:13px}
+.sistema button{display:block;width:100%;min-height:44px;margin-top:10px;border:0;border-top:1px solid #ccc;background:none;color:#0a60ff;font-size:17px;font-weight:600}
+@keyframes sacude{0%,100%{transform:translateX(0)}10%,30%{transform:translateX(-7px)}20%,40%{transform:translateX(7px)}50%{transform:translateX(0)}}
+.oculto{position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* ---------- mando ---------- */
+#mando{position:fixed;inset:0;overflow:auto}
+.mwrap{max-width:560px;margin:0 auto;display:grid;gap:16px}
+.mwrap > h1{margin:0;font-size:clamp(22px,7vw,32px);line-height:1.05;color:#ff5a1f}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:16px}
+.mlect{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+#mNum{font-family:Bungee,Impact,sans-serif;font-size:clamp(48px,15vw,72px);line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
+#mBanda{font-family:Bungee,Impact,sans-serif;font-size:clamp(16px,4.6vw,22px);color:var(--c)}
+.mbar{height:20px;border-radius:10px;background:#0a0305;overflow:hidden;margin-top:12px;border:1px solid var(--line)}
+.mbar i{display:block;height:100%;width:0;background:var(--c);transition:width .25s}
+#mConn{margin:12px 0 0;color:var(--dim);font-size:15px}
+#mConn.ok{color:#8ff0a4}
+#mAviso{margin:6px 0 0;color:#ffb199;font-size:15px;font-weight:600}
+.botones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.botones button{min-height:76px;border-radius:18px;border:2px solid transparent;font-weight:800;font-size:20px;color:#fff;background:#3a1219}
+.botones button:active{transform:scale(.97)}
+#bYa{grid-column:1/-1;min-height:112px;background:#ff1f3d;font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(24px,7vw,32px);box-shadow:0 0 30px rgba(255,31,61,.5)}
+#bCalma{background:#1f7a3a}
+#bFalsa{background:#8a3a00}
+#bAuto{grid-column:1/-1}
+#bAuto[aria-pressed=true]{border-color:#ffd400;background:#5a4200}
+.slider label{display:block;font-weight:600;margin-bottom:4px}
+input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
+.ayuda h2{margin:0 0 8px;font-size:18px;color:#ff9500}
+.ayuda ul,.ayuda ol{margin:0 0 12px;padding-left:20px;color:var(--dim)}
+.ayuda li{margin-bottom:4px}
+.ayuda p{color:var(--dim);margin:0 0 12px}
+
+@media (prefers-reduced-motion:reduce){
+  #activar,.alerta,.alertaTxt,.alertaTxt svg,.pop,.sistema{animation:none}
+  .alerta{background:#b0001f}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="zorro" viewBox="0 0 200 190">
+    <path d="M72 64 Q46 40 42 4 Q66 28 88 54 Z" fill="#b3121f"/>
+    <path d="M128 64 Q154 40 158 4 Q134 28 112 54 Z" fill="#b3121f"/>
+    <path d="M44 28 L86 70 L36 94 Z" fill="#ff6a13"/>
+    <path d="M156 28 L114 70 L164 94 Z" fill="#ff6a13"/>
+    <path d="M50 44 L76 72 L46 86 Z" fill="#2a0a0a"/>
+    <path d="M150 44 L124 72 L154 86 Z" fill="#2a0a0a"/>
+    <path d="M28 92 Q100 38 172 92 Q168 134 100 186 Q32 134 28 92 Z" fill="#ff6a13"/>
+    <path d="M56 122 Q100 112 144 122 Q126 152 100 186 Q74 152 56 122 Z" fill="#fff1e6"/>
+    <path d="M52 92 L94 106" stroke="#2a0a0a" stroke-width="7" stroke-linecap="round"/>
+    <path d="M148 92 L106 106" stroke="#2a0a0a" stroke-width="7" stroke-linecap="round"/>
+    <path class="ojo" d="M58 104 L92 114 L66 126 Z"/>
+    <path class="ojo" d="M142 104 L108 114 L134 126 Z"/>
+    <ellipse cx="78" cy="115" rx="3" ry="5" fill="#140303"/>
+    <ellipse cx="122" cy="115" rx="3" ry="5" fill="#140303"/>
+    <path d="M76 150 Q100 168 124 150" stroke="#2a0a0a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M84 154 L88 166 L92 157 Z M116 154 L112 166 L108 157 Z" fill="#fff"/>
+    <ellipse cx="100" cy="176" rx="10" ry="7" fill="#1a0606"/>
+  </symbol>
+</svg>
+
+<!-- Pantalla de inicio -->
+<section id="inicio" class="pad">
+  <div class="caja">
+    <svg class="zorroGrande" viewBox="0 0 200 190" aria-hidden="true"><use href="#zorro"/></svg>
+    <h1>Zorrodemoniómetro</h1>
+    <p>Detector portátil de zorras del demonio. Calibrado en el infierno, homologado por nadie.</p>
+    <button id="activar" type="button">Activar sensor</button>
+    <label class="check"><input id="sonido" type="checkbox" checked> Con sonido y vibración</label>
+
+    <section class="tarjeta" aria-labelledby="tMando">
+      <h2 id="tMando">Mando a distancia</h2>
+      <div id="qr"></div>
+      <p>Escanea este código con la cámara de otro móvil y ese móvil será el mando.</p>
+      <button id="compartir" class="btn2" type="button">Enviar el enlace del mando</button>
+      <button id="cambiar" class="btn3" type="button">Cambiar de código</button>
+    </section>
+
+    <button id="instalar" class="btn2" type="button" hidden>Instalar como app</button>
+    <p id="iosTip" class="tip" hidden>Truco: pulsa Compartir y luego «Añadir a pantalla de inicio». Se abrirá a pantalla completa y funcionará sin cobertura.</p>
+    <a id="irMando" class="mandoLink" href="#mando" hidden>Abrir el mando de este móvil</a>
+
+    <details>
+      <summary>Trucos secretos</summary>
+      <ul>
+        <li>Toque en la esquina de arriba a la derecha: sube.</li>
+        <li>Toque en la esquina de abajo a la izquierda: baja.</li>
+        <li>Mantener el dedo 1 segundo en el centro: alerta máxima.</li>
+        <li>Doble toque en la barra (o en la alerta): calma total.</li>
+        <li>Tres toques en el título: modo sensor automático.</li>
+        <li>Teclado o clicker Bluetooth: ↑ / RePág sube, ↓ / AvPág baja, Intro alerta, 0 calma.</li>
+        <li>Todo esto funciona sin cobertura.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<!-- Medidor -->
+<main id="medidor" class="pad" hidden>
+  <header>
+    <h1 id="titulo">Zorrodemoniómetro</h1>
+    <p class="estado"><i id="estadoLuz"></i><span id="estadoTxt">Modo autónomo</span></p>
+  </header>
+
+  <section class="cuerpo">
+    <div class="tuboWrap" id="tuboWrap">
+      <div class="escala" aria-hidden="true">
+        <span style="bottom:0">Tranqui</span>
+        <span style="bottom:20%">Raro</span>
+        <span style="bottom:40%">Detectada</span>
+        <span style="bottom:60%">Peligro</span>
+        <span style="bottom:80%">Cerca</span>
+        <span style="bottom:100%">INFIERNO</span>
+      </div>
+      <div class="tubo" id="tubo" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Nivel de zorra del demonio">
+        <div class="relleno" id="relleno"><div class="grad" id="grad"></div></div>
+      </div>
+    </div>
+    <div class="lado">
+      <div class="radar">
+        <small>Radar de zorras</small>
+        <svg viewBox="0 0 200 190" aria-hidden="true"><use href="#zorro"/></svg>
+      </div>
+      <dl class="lecturas">
+        <div><dt>Distancia</dt><dd id="lDist">200 m</dd></div>
+        <div><dt>Señal infernal</dt><dd id="lHz">0 Hz</dd></div>
+        <div><dt>Azufre</dt><dd id="lAzufre">0 %</dd></div>
+        <div><dt>Zorras en radio</dt><dd id="lZorras">0</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <footer>
+    <div class="pct" id="pct">0%</div>
+    <div class="nivel" id="nivelTxt">Zona tranquila</div>
+    <p id="nivelSub">Ni rastro de zorras. Disfrutad mientras dure.</p>
+  </footer>
+
+  <div class="alerta" id="alerta">
+    <div class="alertaTxt">
+      <b>⚠ ALERTA ⚠</b>
+      <svg viewBox="0 0 200 190" aria-hidden="true"><use href="#zorro"/></svg>
+      <span>ZORRA DEL DEMONIO CERCA</span>
+    </div>
+    <div class="sistema" role="alertdialog" aria-labelledby="sisTit">
+      <div class="sisCab"><i></i>Alertas de emergencia · ahora</div>
+      <strong id="sisTit">Alerta extrema: zorra del demonio</strong>
+      <p>Zorra del demonio detectada a 0 metros de tu posición. Busca refugio inmediatamente y no hagas contacto visual.</p>
+      <small id="alertaMsg">EVACUAD LA ZONA</small>
+      <button type="button" id="sisOk">Aceptar</button>
+    </div>
+    <div id="pops"></div>
+  </div>
+
+  <label id="hapLbl" class="oculto" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
+  <div class="zona" id="zSube" aria-hidden="true"></div>
+  <div class="zona" id="zBaja" aria-hidden="true"></div>
+</main>
+
+<!-- Mando -->
+<main id="mando" class="pad" hidden>
+  <div class="mwrap">
+    <h1>Mando del zorrodemoniómetro</h1>
+
+    <section id="mSin" class="panel ayuda" hidden>
+      <h2>Este móvil aún no está emparejado</h2>
+      <ol>
+        <li>Abre el zorrodemoniómetro en el otro móvil.</li>
+        <li>Escanea con la cámara de este móvil el código QR que sale en su pantalla de inicio.</li>
+      </ol>
+      <p>También vale que te envíen el enlace del mando por el chat.</p>
+    </section>
+
+    <div id="mControles">
+      <section class="panel" aria-live="polite">
+        <div class="mlect"><span id="mNum">0%</span><span id="mBanda">Zona tranquila</span></div>
+        <div class="mbar"><i id="mBar"></i></div>
+        <p id="mConn">Conectando…</p>
+        <p id="mAviso" hidden></p>
+      </section>
+
+      <section class="botones" style="margin-top:16px">
+        <button id="bYa" type="button">¡Zorra ya!</button>
+        <button id="bMenos" type="button">Baja −10</button>
+        <button id="bMas" type="button">Sube +10</button>
+        <button id="bCalma" type="button">Calma</button>
+        <button id="bFalsa" type="button">Falsa alarma</button>
+        <button id="bAuto" type="button" aria-pressed="false">Sensor automático: no</button>
+      </section>
+
+      <section class="panel slider" style="margin-top:16px">
+        <label for="mSlider">Nivel exacto</label>
+        <input id="mSlider" type="range" min="0" max="100" step="1" value="0">
+      </section>
+    </div>
+
+    <section class="panel ayuda">
+      <h2>Sin cobertura</h2>
+      <ul>
+        <li>El mando necesita internet (datos o wifi) en los dos móviles.</li>
+        <li>Sin red, el medidor sigue funcionando con sus gestos secretos: esquina arriba-derecha sube, abajo-izquierda baja, mantener en el centro = alerta, doble toque en la barra = calma, 3 toques en el título = automático.</li>
+        <li>Un clicker de presentaciones Bluetooth emparejado con el móvil del medidor también lo controla, sin internet.</li>
+      </ul>
+      <a class="mandoLink" href="#medidor">Usar este móvil como medidor</a>
+    </section>
+  </div>
+</main>
+
+<div id="toast" role="status" hidden></div>
+
+<script src="qrcode.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const BANDAS = [
+    { min: 0,   txt: 'Zona tranquila',          sub: 'Ni rastro de zorras. Disfrutad mientras dure.',      c: '#39d353' },
+    { min: 20,  txt: 'Algo huele raro',         sub: 'Leve olor a azufre en el ambiente.',                 c: '#ffd400' },
+    { min: 40,  txt: 'Zorra detectada',         sub: 'Hay una zorra del demonio en el radio de acción.',   c: '#ff9500' },
+    { min: 60,  txt: 'Peligro infernal',        sub: 'Se acerca. No hagáis contacto visual.',              c: '#ff5a1f' },
+    { min: 80,  txt: 'Zorra del demonio cerca', sub: 'Está aquí al lado. Que alguien llame a un cura.',    c: '#ff1f3d' },
+    { min: 100, txt: '¡¡Alerta máxima!!',       sub: 'Contacto inminente. Corred.',                        c: '#ff0033' }
+  ];
+  const MSGS = ['EVACUAD LA ZONA', 'NO ESTÁIS A SALVO', 'ACTIVANDO PROTOCOLO ANTIZORRA', 'ZORRA DEL DEMONIO A 0 METROS',
+    'NIVEL DE AZUFRE CRÍTICO', 'QUE ALGUIEN LLAME A UN CURA', 'ESTO NO ES UN SIMULACRO', 'SEÑAL INFERNAL: 666 Hz',
+    'CORRED, INSENSATOS', 'CONTACTO VISUAL DETECTADO', 'SISTEMA DESBORDADO', 'REZAD LO QUE SEPÁIS', 'ZORRA EN MODO CAZA',
+    'NO MIRÉIS ATRÁS', 'DEMASIADO TARDE'];
+  const bandaIdx = v => { let i = 0; BANDAS.forEach((b, k) => { if (v >= b.min) i = k; }); return i; };
+  const clamp = v => Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  const root = document.documentElement;
+
+  const st = { nivel: 0, auto: false };   // nivel objetivo
+  let shown = 0, activo = false, vista = 'medidor', sonido = true;
+
+  /* ---------- canal de emparejado ---------- */
+  const LS = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  function nuevoCodigo(n) {
+    const a = 'abcdefghijkmnpqrstuvwxyz23456789', r = new Uint8Array(n);
+    crypto.getRandomValues(r);
+    return Array.from(r, x => a[x % a.length]).join('');
+  }
+  let canalMedidor = LS.get('zdm-canal');
+  if (!/^[a-z0-9]{8,32}$/.test(canalMedidor || '')) { canalMedidor = nuevoCodigo(14); LS.set('zdm-canal', canalMedidor); }
+  const miId = nuevoCodigo(6);
+  const urlMando = c => location.origin + location.pathname + '#mando-' + c;
+
+  let toastT = 0;
+  function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3200); }
+
+  /* ---------- audio ---------- */
+  let ac = null, master = null, ruido = null, sirena = null, silencio = null;
+  function silencioWav() {
+    const sr = 8000, n = sr / 2, b = new ArrayBuffer(44 + n), v = new DataView(b);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+    w(36, 'data'); v.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+    return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+  }
+  function initAudio() {
+    // iPhone: que suene aunque el interruptor de silencio esté puesto.
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try {
+      silencio = new Audio(silencioWav());
+      silencio.loop = true; silencio.setAttribute('playsinline', '');
+      const p = silencio.play(); if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = 0.6; master.connect(ac.destination);
+      ruido = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.03), ac.sampleRate);
+      const d = ruido.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
+      ac.resume && ac.resume();
+    } catch (e) { ac = null; }
+  }
+  function click() {
+    if (!ac || !sonido) return;
+    const s = ac.createBufferSource(), g = ac.createGain();
+    s.buffer = ruido; g.gain.value = 0.45; s.connect(g); g.connect(master); s.start();
+  }
+  function blip(f) {
+    if (!ac || !sonido) return;
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = 'square'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.2);
+  }
+  function sirenaOn() {
+    if (!ac || !sonido || sirena) return;
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), lfo = ac.createOscillator();
+    const lg = ac.createGain(), g = ac.createGain();
+    o1.type = 'sawtooth'; o2.type = 'square';
+    o1.frequency.value = 860; o2.frequency.value = 866;
+    lfo.frequency.value = 1.4; lg.gain.value = 380;
+    lfo.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency);
+    g.gain.value = 0.16; o1.connect(g); o2.connect(g); g.connect(master);
+    o1.start(); o2.start(); lfo.start();
+    sirena = { stop() {
+      g.gain.setTargetAtTime(0, ac.currentTime, 0.05);
+      setTimeout(() => { [o1, o2, lfo].forEach(o => { try { o.stop(); } catch (e) {} }); g.disconnect(); }, 300);
+    } };
+  }
+  function sirenaOff() { if (sirena) { sirena.stop(); sirena = null; } }
+
+  /* Vibración en capas, para que se note en cualquier móvil:
+     1) navigator.vibrate (Android);
+     2) toque háptico de iOS 18+ pulsando un interruptor <input switch> oculto;
+     3) zumbido grave por el altavoz, que hace retumbar el móvil en la mano. */
+  let vibTimers = [];
+  function haptico() { try { $('hapLbl').click(); } catch (e) {} }
+  function zumbido(ms) {
+    if (!ac || !sonido) return;
+    const t = ac.currentTime, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain();
+    o.type = 'square'; o.frequency.value = 52;
+    o2.type = 'sawtooth'; o2.frequency.value = 104;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.5, t + 0.015);
+    g.gain.setValueAtTime(0.5, t + ms / 1000 - 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+    o.connect(g); o2.connect(g); g.connect(master);
+    o.start(t); o2.start(t); o.stop(t + ms / 1000 + 0.05); o2.stop(t + ms / 1000 + 0.05);
+  }
+  function vibrar(p) {
+    vibTimers.forEach(clearTimeout); vibTimers = [];
+    if (!sonido && p) return;
+    try { navigator.vibrate && navigator.vibrate(p); } catch (e) {}
+    const pat = Array.isArray(p) ? p : (p ? [p] : []);
+    let at = 0;
+    pat.forEach((ms, i) => {
+      if (i % 2 === 0 && ms > 0) {
+        vibTimers.push(setTimeout(() => zumbido(ms), at));
+        for (let k = 0; k < ms; k += 70) vibTimers.push(setTimeout(haptico, at + k));
+      }
+      at += ms;
+    });
+  }
+
+  /* ---------- efectos de alerta ---------- */
+  let efectos = false, popTimer = 0, vibTimer = 0;
+  function pop() {
+    const d = document.createElement('div');
+    d.className = 'pop';
+    d.style.left = (Math.random() * 72 - 4) + '%';
+    d.style.top = (Math.random() * 82 - 4) + '%';
+    d.style.transform = 'rotate(' + (Math.random() * 24 - 12).toFixed(1) + 'deg)';
+    const b = document.createElement('b'); b.textContent = '⚠ ALERTA';
+    const s = document.createElement('span'); s.textContent = rnd(MSGS);
+    const i = document.createElement('i'); i.textContent = 'ACEPTAR';
+    d.append(b, s, i);
+    $('pops').append(d);
+    while ($('pops').children.length > 30) $('pops').firstChild.remove();
+    $('alertaMsg').textContent = rnd(MSGS);
+  }
+  function syncEfectos() {
+    const quiero = st.nivel >= 100 && vista === 'medidor' && activo;
+    if (quiero && !efectos) {
+      efectos = true;
+      document.body.classList.add('alerta-on');
+      $('themeColor').content = '#ff0033';
+      sirenaOn();
+      pop();
+      popTimer = setInterval(pop, reduce ? 900 : 230);
+      vibrar([400, 120, 400, 120, 900]);
+      vibTimer = setInterval(() => vibrar([400, 120, 400, 120, 900]), 2200);
+    } else if (!quiero && efectos) {
+      efectos = false;
+      document.body.classList.remove('alerta-on');
+      $('themeColor').content = '#12060a';
+      sirenaOff();
+      clearInterval(popTimer); clearInterval(vibTimer); vibrar(0);
+      $('pops').replaceChildren();
+    }
+  }
+
+  /* ---------- estado ---------- */
+  function setNivel(v) {
+    v = clamp(v);
+    const antes = bandaIdx(st.nivel);
+    st.nivel = v;
+    const ahora = bandaIdx(v);
+    if (vista === 'medidor' && activo && ahora > antes && v < 100) { blip(440 + ahora * 160); vibrar(90); }
+    textos();
+    syncEfectos();
+    renderMando();
+  }
+  function textos() {
+    const b = BANDAS[bandaIdx(st.nivel)];
+    root.style.setProperty('--c', b.c);
+    $('nivelTxt').textContent = b.txt;
+    $('nivelSub').textContent = b.sub;
+    $('tubo').setAttribute('aria-valuenow', st.nivel);
+  }
+  let falsaT = [];
+  const clearFalsa = () => { falsaT.forEach(clearTimeout); falsaT = []; };
+  function falsa() {
+    clearFalsa(); st.auto = false; setNivel(100);
+    [[2300, 72], [2900, 45], [3500, 12]].forEach(([ms, v]) => falsaT.push(setTimeout(() => setNivel(v), ms)));
+  }
+
+  /* ---------- bucle visual del medidor ---------- */
+  let ultTxt = 0;
+  function frame(t) {
+    requestAnimationFrame(frame);
+    if (vista !== 'medidor' || !activo) return;
+    shown += (st.nivel - shown) * 0.08;
+    const jit = reduce ? 0 : (Math.random() - 0.5) * (0.6 + shown / 100 * 3.2);
+    const vis = Math.max(0, Math.min(100, shown + jit));
+    $('relleno').style.height = vis + '%';
+    root.style.setProperty('--g', (vis / 100).toFixed(3));
+    root.style.setProperty('--fy', ((1 - vis / 100) * 78 + 6).toFixed(1) + '%');
+    if (Math.random() < 0.015 + Math.pow(vis / 100, 2) * 0.55) click();
+    if (t - ultTxt > 140) {
+      ultTxt = t;
+      const r = Math.round(vis);
+      $('pct').textContent = r + '%';
+      const dist = Math.round(200 * Math.pow(1 - vis / 100, 2));
+      $('lDist').textContent = r >= 99 ? '¡0 m!' : dist + ' m';
+      $('lHz').textContent = Math.round(vis * 6.66) + ' Hz';
+      $('lAzufre').textContent = r + ' %';
+      $('lZorras').textContent = r >= 99 ? '∞' : String(Math.floor(vis / 25));
+    }
+  }
+  requestAnimationFrame(frame);
+
+  const grad = $('grad');
+  new ResizeObserver(() => { grad.style.height = $('tubo').clientHeight + 'px'; }).observe($('tubo'));
+
+  /* ---------- modo automático ---------- */
+  let autoHold = 0;
+  setInterval(() => {
+    if (!st.auto || vista !== 'medidor' || !activo) return;
+    if (st.nivel >= 100) {
+      if (!autoHold) autoHold = Date.now();
+      if (Date.now() - autoHold > 6000) { autoHold = 0; setNivel(30 + Math.random() * 20); }
+      return;
+    }
+    let d = (Math.random() - 0.47) * 12;
+    if (Math.random() < 0.04) d += 30 + Math.random() * 40;
+    if (Math.random() < 0.03) d -= 30;
+    setNivel(st.nivel + d);
+  }, 700);
+
+  /* ---------- gestos secretos ---------- */
+  function zona(el, delta) {
+    el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); clearFalsa(); setNivel(st.nivel + delta); });
+  }
+  zona($('zSube'), 10);
+  zona($('zBaja'), -10);
+
+  let lpTimer = 0, lpX = 0, lpY = 0;
+  const med = $('medidor');
+  med.addEventListener('pointerdown', e => {
+    if (ac && ac.state !== 'running') ac.resume();
+    lpX = e.clientX; lpY = e.clientY;
+    clearTimeout(lpTimer);
+    lpTimer = setTimeout(() => { clearFalsa(); setNivel(100); }, 900);
+  });
+  const cancelLp = () => clearTimeout(lpTimer);
+  med.addEventListener('pointerup', cancelLp);
+  med.addEventListener('pointercancel', cancelLp);
+  med.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - lpX, e.clientY - lpY) > 15) cancelLp(); });
+  med.addEventListener('contextmenu', e => e.preventDefault());
+
+  let ultUp = 0;
+  function dobleToque() {
+    const t = performance.now();
+    if (t - ultUp < 350) { ultUp = 0; clearFalsa(); setNivel(0); } else ultUp = t;
+  }
+  $('tuboWrap').addEventListener('pointerup', dobleToque);
+  $('alerta').addEventListener('pointerup', dobleToque);
+
+  let toques = [];
+  $('titulo').addEventListener('pointerup', () => {
+    const t = performance.now();
+    toques = toques.filter(x => t - x < 700); toques.push(t);
+    if (toques.length >= 3) { toques = []; st.auto = !st.auto; blip(st.auto ? 1200 : 300); pintar(); }
+  });
+
+  /* ---------- teclado / clicker Bluetooth ---------- */
+  document.addEventListener('keydown', e => {
+    if (vista !== 'medidor' || !activo) return;
+    const k = e.key;
+    if (k === 'ArrowUp' || k === 'PageUp' || k === '+' || k === '=' || k === 'ArrowRight') setNivel(st.nivel + 10);
+    else if (k === 'ArrowDown' || k === 'PageDown' || k === '-' || k === 'ArrowLeft') setNivel(st.nivel - 10);
+    else if (k === 'Enter' || k === ' ' || k === 'MediaPlayPause') setNivel(100);
+    else if (k === '0' || k === 'Escape') setNivel(0);
+    else if (k === 'a' || k === 'A') { st.auto = !st.auto; pintar(); }
+    else return;
+    clearFalsa();
+    e.preventDefault();
+  });
+
+  /* ---------- sincronización: MQTT sobre WebSocket con servidores públicos ----------
+     Cada medidor tiene un canal aleatorio. Se conecta a dos servidores a la vez (si uno falla, sigue el otro)
+     y descarta los mensajes repetidos. El último nivel del mando queda guardado (retain) para quien llegue tarde.
+     Mensajes: mando → {k:'set',n,a} | {k:'falsa'} | {k:'ping'};  medidor → {k:'hola',n,a}. */
+  const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
+  const enc = new TextEncoder(), dec = new TextDecoder();
+
+  function mqttCliente(url, alMsg, alEstado) {
+    let ws = null, buf = new Uint8Array(0), ping = 0, retry = 0, vivo = false, sub = null, cerrado = false, espera = 1500;
+    const str = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+    const lenBytes = n => { const o = []; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; o.push(d); } while (n > 0); return o; };
+    const paquete = (h, cuerpo) => new Uint8Array([h, ...lenBytes(cuerpo.length), ...cuerpo]);
+    const tx = p => { if (ws && ws.readyState === 1) ws.send(p); };
+    function caido() { clearInterval(ping); buf = new Uint8Array(0); if (vivo) { vivo = false; alEstado(false); } }
+    function abrir() {
+      clearTimeout(retry);
+      if (cerrado || !sub || ws) return;
+      let yo;
+      try { yo = ws = new WebSocket(url, 'mqtt'); } catch (e) { ws = null; programar(); return; }
+      yo.binaryType = 'arraybuffer';
+      yo.onopen = () => { if (yo === ws) tx(paquete(0x10, [...str('MQTT'), 4, 0x02, 0, 60, ...str('zdm' + nuevoCodigo(12))])); };
+      yo.onmessage = e => {
+        if (yo !== ws) return;
+        const d = new Uint8Array(e.data), n = new Uint8Array(buf.length + d.length);
+        n.set(buf); n.set(d, buf.length); buf = n; leer();
+      };
+      yo.onclose = yo.onerror = () => { if (yo !== ws) return; ws = null; caido(); programar(); };
+    }
+    function programar() { clearTimeout(retry); if (cerrado) return; retry = setTimeout(abrir, espera); espera = Math.min(espera * 1.7, 15000); }
+    function leer() {
+      while (buf.length >= 2) {
+        let mult = 1, len = 0, i = 1, b;
+        do { if (i >= buf.length) return; b = buf[i++]; len += (b & 127) * mult; mult *= 128; } while (b & 128);
+        if (buf.length < i + len) return;
+        const tipo = buf[0] >> 4, flags = buf[0] & 15, cuerpo = buf.subarray(i, i + len);
+        buf = buf.slice(i + len);
+        if (tipo === 2) {                       // CONNACK
+          if (cuerpo[1] !== 0) { const w = ws; ws = null; caido(); if (w) w.close(); programar(); return; }
+          tx(paquete(0x82, [0, 1, ...str(sub), 0]));   // SUBSCRIBE QoS 0
+          vivo = true; espera = 1500; alEstado(true);
+          clearInterval(ping); ping = setInterval(() => tx(new Uint8Array([0xC0, 0])), 25000);
+        } else if (tipo === 3) {                // PUBLISH
+          let p = 2 + ((cuerpo[0] << 8) | cuerpo[1]);
+          if ((flags >> 1) & 3) p += 2;
+          try { alMsg(dec.decode(cuerpo.subarray(p)), !!(flags & 1)); } catch (e) {}
+        }
+      }
+    }
+    return {
+      get vivo() { return vivo; },
+      suscribir(t) { sub = t; cerrado = false; espera = 1500; abrir(); },
+      publicar(t, s, retain) { if (!vivo) return false; tx(paquete(0x30 | (retain ? 1 : 0), [...str(t), ...enc.encode(s)])); return true; },
+      cerrar() { cerrado = true; clearTimeout(retry); const w = ws; ws = null; caido(); if (w) w.close(); },
+      reintentar() { if (!cerrado && sub && !ws) { espera = 1500; abrir(); } }
+    };
+  }
+
+  let clientes = [], canal = null, conn = 'sin', holaT = 0, huboConexion = false, conectarT = 0;
+  let mandoVisto = false, medidorVisto = false, enviado = false, avisoEnvio = '';
+  let vistos = new Set(), ultimoSet = LS.get('zdm-ultset') || '';
+  const topic = () => 'zorrodemoniometro/v1/' + canal;
+
+  function calcConn() {
+    conn = clientes.some(c => c.vivo) ? 'ok' : !canal ? 'sin' : huboConexion ? 'off' : 'conectando';
+  }
+  function conectar(c) {
+    if (c === canal) return;
+    clientes.forEach(cl => cl.cerrar());
+    clientes = []; canal = c; huboConexion = false; mandoVisto = false; medidorVisto = false;
+    if (c) {
+      clientes = BROKERS.map(u => mqttCliente(u, alMqtt, alEstado));
+      clientes.forEach(cl => cl.suscribir(topic()));
+    }
+    calcConn();
+  }
+  function alEstado(subio) {
+    if (subio) huboConexion = true;
+    calcConn(); pintar();
+    if (subio) { clearTimeout(conectarT); conectarT = setTimeout(alConectar, 700); }  // una vez aunque suban los dos
+  }
+  function alMqtt(texto, retenido) {
+    let m;
+    try { m = JSON.parse(texto); } catch (e) { return; }
+    if (!m || typeof m !== 'object' || !m.id || m.de === miId || vistos.has(m.id)) return;
+    if (vistos.size > 400) vistos = new Set();
+    vistos.add(m.id);
+    m.edad = Date.now() - (Number(m.t) || 0);
+    m.retenido = retenido;
+    alMensaje(m);
+  }
+  const reintentarTodo = () => clientes.forEach(c => c.reintentar());
+  addEventListener('online', () => { reintentarTodo(); pintar(); });
+  addEventListener('offline', pintar);
+
+  function enviar(m, retain) {
+    if (!canal) return false;
+    m.de = miId; m.id = nuevoCodigo(10); m.t = Date.now();
+    vistos.add(m.id);
+    const s = JSON.stringify(m);
+    let ok = false;
+    clientes.forEach(c => { if (c.publicar(topic(), s, !!retain)) ok = true; });
+    avisoEnvio = ok ? '' : navigator.onLine === false ? 'Sin internet: no se ha podido enviar.' : 'Aún conectando: no se ha podido enviar, prueba otra vez.';
+    pintar();
+    return ok;
+  }
+  function alConectar() {
+    if (conn !== 'ok') return;
+    if (vista === 'mando') enviar({ k: 'ping' });
+    else if (activo) hola();
+  }
+  function hola() {
+    if (Date.now() - holaT < 1500) return;
+    holaT = Date.now();
+    enviar({ k: 'hola', n: st.nivel, a: st.auto });
+  }
+  function alMensaje(m) {
+    if (vista === 'medidor') {
+      if (m.k === 'set') {
+        // El nivel guardado en el servidor solo se aplica si es reciente y no se había aplicado ya.
+        if (m.retenido && (m.id === ultimoSet || m.edad > 600000)) return;
+        ultimoSet = m.id; LS.set('zdm-ultset', m.id);
+        if (!m.retenido) mandoVisto = true;
+        clearFalsa(); st.auto = !!m.a; setNivel(m.n);
+      }
+      else if (m.k === 'falsa') { mandoVisto = true; if (m.edad < 20000) falsa(); }
+      else if (m.k === 'ping') { mandoVisto = true; if (activo && m.edad < 30000) hola(); }
+    } else {
+      if (m.k === 'hola') {
+        medidorVisto = true;
+        if (!enviado) { st.nivel = clamp(m.n); st.auto = !!m.a; }
+      } else if (m.k === 'set') { clearFalsa(); st.nivel = clamp(m.n); st.auto = !!m.a; }
+      else if (m.k === 'falsa' && m.edad < 20000) falsa();
+    }
+    pintar();
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !canal) return;
+    reintentarTodo();
+    if (conn === 'ok' && vista === 'mando') enviar({ k: 'ping' });
+  });
+
+  function pintar() { pintarEstado(); renderMando(); }
+  function pintarEstado() {
+    $('estadoLuz').className = conn === 'ok' ? 'on' : '';
+    let t = conn === 'ok' ? (mandoVisto ? 'Antena satánica: enlazada' : 'Antena satánica: buscando')
+          : conn === 'sin' ? 'Modo autónomo'
+          : navigator.onLine === false ? 'Modo autónomo · sin red' : 'Antena satánica: reconectando';
+    if (st.auto) t += ' · barrido automático';
+    $('estadoTxt').textContent = t;
+  }
+
+  /* ---------- vista mando ---------- */
+  function renderMando() {
+    if (vista !== 'mando') return;
+    $('mSin').hidden = !!canal;
+    $('mControles').hidden = !canal;
+    const v = st.nivel, b = BANDAS[bandaIdx(v)];
+    root.style.setProperty('--c', b.c);
+    $('mNum').textContent = v + '%';
+    $('mBanda').textContent = b.txt;
+    $('mBar').style.width = v + '%';
+    if (document.activeElement !== $('mSlider')) $('mSlider').value = v;
+    $('bAuto').setAttribute('aria-pressed', String(st.auto));
+    $('bAuto').textContent = 'Sensor automático: ' + (st.auto ? 'sí' : 'no');
+    const c = $('mConn');
+    c.className = '';
+    if (navigator.onLine === false) c.textContent = 'Sin internet. El mando necesita datos o wifi; mientras tanto, el medidor sigue con sus gestos secretos.';
+    else if (conn === 'ok') {
+      c.textContent = medidorVisto ? 'Conectado · medidor encontrado' : 'Conectado · esperando al medidor (que pulse «Activar sensor»)';
+      if (medidorVisto) c.className = 'ok';
+    } else if (conn === 'off') c.textContent = 'Reconectando…';
+    else c.textContent = 'Conectando…';
+    $('mAviso').hidden = !avisoEnvio;
+    $('mAviso').textContent = avisoEnvio;
+  }
+  let envT = 0, envUlt = 0;
+  function enviarEstado() {
+    enviado = true;
+    clearTimeout(envT);
+    envT = setTimeout(() => { envUlt = Date.now(); enviar({ k: 'set', n: st.nivel, a: st.auto }, true); },
+      Math.max(0, 300 - (Date.now() - envUlt)));
+  }
+  const toque = () => { try { navigator.vibrate && navigator.vibrate(20); } catch (e) {} };
+  function accion(fn) { return () => { toque(); clearFalsa(); fn(); enviarEstado(); }; }
+  $('bYa').onclick = accion(() => setNivel(100));
+  $('bMas').onclick = accion(() => setNivel(st.nivel + 10));
+  $('bMenos').onclick = accion(() => setNivel(st.nivel - 10));
+  $('bCalma').onclick = accion(() => { st.auto = false; setNivel(0); });
+  $('bAuto').onclick = accion(() => { st.auto = !st.auto; renderMando(); });
+  $('bFalsa').onclick = () => { toque(); enviado = true; falsa(); enviar({ k: 'falsa' }); };
+  $('mSlider').addEventListener('input', e => { clearFalsa(); setNivel(e.target.value); });
+  $('mSlider').addEventListener('change', e => { setNivel(e.target.value); enviarEstado(); });
+
+  /* ---------- pantalla de inicio: QR, compartir, instalar ---------- */
+  function pintarQR() {
+    const el = $('qr');
+    if (typeof qrcode !== 'function') { el.hidden = true; return; }
+    const qr = qrcode(0, 'M'); qr.addData(urlMando(canalMedidor)); qr.make();
+    const n = qr.getModuleCount(), q = 3, s = n + q * 2;
+    let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += 'M' + (c + q) + ' ' + (r + q) + 'h1v1h-1z';
+    el.innerHTML = '<svg viewBox="0 0 ' + s + ' ' + s + '" role="img" aria-label="Código QR del mando" shape-rendering="crispEdges"><rect width="' + s + '" height="' + s + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+  }
+  $('compartir').onclick = async () => {
+    const url = urlMando(canalMedidor);
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Mando del zorrodemoniómetro', text: 'Ábrelo y serás el mando del zorrodemoniómetro 😈', url }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); toast('Enlace copiado. Pégalo en el chat.'); }
+    catch (e) { window.prompt('Copia este enlace:', url); }
+  };
+  $('cambiar').onclick = () => {
+    if (!confirm('Los mandos emparejados dejarán de funcionar y habrá que escanear el código nuevo. ¿Cambiar?')) return;
+    canalMedidor = nuevoCodigo(14); LS.set('zdm-canal', canalMedidor);
+    pintarQR(); conectar(canalMedidor); toast('Código nuevo listo.');
+  };
+
+  let instalarEv = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalarEv = e; $('instalar').hidden = false; });
+  addEventListener('appinstalled', () => { $('instalar').hidden = true; });
+  $('instalar').onclick = async () => {
+    if (!instalarEv) return;
+    instalarEv.prompt();
+    try { await instalarEv.userChoice; } catch (e) {}
+    instalarEv = null; $('instalar').hidden = true;
+  };
+  const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  $('iosTip').hidden = !(ios && !standalone);
+  if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+
+  /* ---------- vistas ---------- */
+  function ruta() {
+    const mm = /^#mando(?:-([a-z0-9]{8,32}))?$/.exec(location.hash);
+    const antes = vista;
+    vista = mm ? 'mando' : 'medidor';
+    if (mm) {
+      if (mm[1]) LS.set('zdm-mando', mm[1]);
+      const c = mm[1] || LS.get('zdm-mando');
+      if (antes !== 'mando') enviado = false;
+      conectar(c && /^[a-z0-9]{8,32}$/.test(c) ? c : null);
+      document.title = 'Mando · Zorrodemoniómetro';
+    } else {
+      conectar(canalMedidor);
+      document.title = 'Zorrodemoniómetro';
+    }
+    if (antes !== vista && conn === 'ok') alConectar();
+    $('inicio').hidden = vista !== 'medidor' || activo;
+    $('medidor').hidden = vista !== 'medidor' || !activo;
+    $('mando').hidden = vista !== 'mando';
+    $('irMando').hidden = !LS.get('zdm-mando');
+    textos();
+    syncEfectos();
+    pintar();
+  }
+  addEventListener('hashchange', ruta);
+
+  async function pedirWake() { try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) {} }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !activo) return;
+    pedirWake();
+    if (ac && ac.state !== 'running') ac.resume();
+    if (silencio && silencio.paused) silencio.play().catch(() => {});
+  });
+
+  $('activar').onclick = () => {
+    sonido = $('sonido').checked;
+    if (sonido && !ac) initAudio();
+    activo = true;
+    try { const p = root.requestFullscreen && root.requestFullscreen({ navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    pedirWake();
+    if (location.hash) history.replaceState(null, '', location.pathname);
+    ruta();
+    if (conn === 'ok') hola();
+    blip(660);
+    vibrar(120);   // dentro del toque: desbloquea vibración/háptico y sirve de prueba
+  };
+
+  // "Aceptar" en el aviso del sistema no cierra nada: suelta más alertas.
+  $('sisOk').addEventListener('click', e => {
+    e.stopPropagation();
+    pop(); pop(); pop();
+    vibrar([200, 80, 200]);
+  });
+
+  pintarQR();
+  ruta();
+}
+</script>
+</body>
+</html>
