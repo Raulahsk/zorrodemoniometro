@@ -183,6 +183,17 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
 #noti{position:fixed;z-index:160;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;max-width:420px;margin:0 auto;background:rgba(245,245,247,.97);color:#111;border-radius:18px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:grid;grid-template-columns:1fr auto;gap:2px 8px;animation:baja .35s ease-out}
 #noti b{grid-column:1}#noti small{grid-column:2;grid-row:1;color:#777}#noti span{grid-column:1/-1}
 @keyframes baja{from{transform:translateY(-130%)}}
+#radar{background:#020a04;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;color:#7dff9a;font-family:Rubik,sans-serif}
+#radar b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(24px,8vw,44px);line-height:1.05;color:#ff1f3d;text-shadow:0 0 18px #ff0033;min-height:2.2em;padding:0 14px}
+#radar small{color:#7dff9a;font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+.radarPan{position:relative;width:min(78vw,340px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:3px solid #1fbf4a;box-shadow:0 0 40px rgba(31,191,74,.4) inset,0 0 30px rgba(31,191,74,.3);background:radial-gradient(circle,transparent 0 24%,rgba(31,191,74,.35) 24.5% 25%,transparent 25.5% 49%,rgba(31,191,74,.35) 49.5% 50%,transparent 50.5% 74%,rgba(31,191,74,.35) 74.5% 75%,transparent 75.5%),linear-gradient(transparent 49.7%,rgba(31,191,74,.35) 49.7% 50.3%,transparent 50.3%),linear-gradient(90deg,transparent 49.7%,rgba(31,191,74,.35) 49.7% 50.3%,transparent 50.3%)}
+.radarPan::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(125,255,154,.55),transparent 60deg);animation:barrido 1.6s linear infinite}
+@keyframes barrido{to{transform:rotate(360deg)}}
+#radarPunto{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#ff1f3d;box-shadow:0 0 18px #ff0033;transition:left .9s ease-in-out,top .9s ease-in-out;animation:latido .6s infinite alternate}
+@keyframes latido{to{transform:scale(1.5)}}
+#radar.detras{animation:flash .12s steps(2,jump-none) 12;background:#3a0008}
+#radar.detras .radarPan{display:none}
+#radar.detras b{font-size:clamp(34px,12vw,72px)}
 #ojos{background:#000;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;color:#fff}
 #ojos b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(28px,9vw,54px);line-height:1.05;color:#ff1f3d;text-shadow:0 0 20px #ff0033}
 #ojos small{color:#aaa;font-size:16px}
@@ -242,6 +253,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
     <button id="activar" type="button">Activar sensor</button>
     <label class="check"><input id="sonido" type="checkbox" checked> Con sonido y vibración</label>
     <a id="jugar" class="btn2 jugar" href="caza.html">🦊 Jugar: Caza a la Zorra</a>
+    <a id="extras" class="btn2 jugar" href="extras.html">⛪ El Confesionario Infernal (test, ruleta y certificados)</a>
 
     <section class="tarjeta" aria-labelledby="tMando">
       <h2 id="tMando">Mando a distancia</h2>
@@ -387,6 +399,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
           <button type="button" data-broma="bateria">🔋 Batería poseída</button>
           <button type="button" data-broma="mensaje">💬 Mensaje de la zorra</button>
           <button type="button" data-broma="ojos">👁️ No hagas contacto visual</button>
+          <button type="button" data-broma="radar">📡 Zorra del demonio próxima</button>
         </div>
         <h3>Botonera del averno</h3>
         <div class="bgrid">
@@ -455,6 +468,12 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
   </div>
 </div>
 <div id="noti" hidden><b id="notiDe">Zorra del Demonio</b><span id="notiTxt"></span><small>ahora</small></div>
+<div id="radar" class="capa" hidden>
+  <small>Radar de azufre · modo búsqueda</small>
+  <div class="radarPan"><i id="radarPunto"></i></div>
+  <b id="radarTxt">Escaneando…</b>
+  <small id="radarSub">No te muevas. Ni respires mucho.</small>
+</div>
 <div id="ojos" class="capa" hidden>
   <div class="ojosPar"><i></i><i></i></div>
   <b>NO HAGAS<br>CONTACTO VISUAL</b>
@@ -1169,6 +1188,41 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
   }
   $('ojos').addEventListener('pointerdown', e => { e.stopPropagation(); });
 
+  /* Radar falso: una zorra del demonio se acerca… y acaba detrás de ti. */
+  let radarT = [], radarSir = null;
+  function radarParar() { radarT.forEach(clearTimeout); radarT = []; if (radarSir) { radarSir.parar(); radarSir = null; } $('radar').hidden = true; $('radar').classList.remove('detras'); }
+  function radar() {
+    radarParar(); $('ojos').hidden = true; $('aviso').hidden = true; llamada(false);
+    const capa = $('radar'), punto = $('radarPunto'), txt = $('radarTxt'), sub = $('radarSub');
+    capa.hidden = false;
+    const ang = Math.random() * Math.PI * 2;
+    const pon = r => { punto.style.left = (50 + Math.cos(ang) * r) + '%'; punto.style.top = (50 + Math.sin(ang) * r) + '%'; };
+    punto.style.transition = 'none'; pon(46); void punto.offsetWidth; punto.style.transition = '';
+    const pasos = [
+      [0, 46, 'Zorra del demonio próxima: 300 m', 'Señal de azufre débil. Puede ser un huevo podrido.', 0],
+      [2200, 34, 'Zorra del demonio próxima: 150 m', 'Se acerca. Y no viene a pedir perdón.', 2],
+      [4200, 22, '50 m', 'Huele a azufre. No es tu perfume.', 3],
+      [5800, 12, '10 m', 'NO HAGAS CONTACTO VISUAL.', 5],
+      [7000, 4, '2 m…', 'Está aquí. Muy aquí.', 8]
+    ];
+    pasos.forEach(([t, r, a, b, n]) => radarT.push(setTimeout(() => {
+      pon(r); txt.textContent = a; sub.textContent = b;
+      setNivel(100 - r * 1.6);
+      const f = fx(); if (f) for (let i = 0; i < Math.max(1, n); i++) setTimeout(() => f.blip(1200, 0.06), i * 110);
+      vibrar(40 + n * 20);
+      if (t === 5800) ZDM.voz.decir('Zorra del demonio próxima.', { cortar: true });
+    }, t)));
+    radarT.push(setTimeout(() => {
+      capa.classList.add('detras'); txt.textContent = 'ESTÁ DETRÁS DE TI'; sub.textContent = 'No te gires. O sí. Tú verás.';
+      setNivel(100);
+      const f = fx(); if (f) { f.risa(); radarSir = f.sirena(0.2); f.zumbido(600); }
+      vibrar([400, 100, 400, 100, 800]);
+      ZDM.voz.decir('Está detrás de ti.', { cortar: true });
+    }, 8200));
+    radarT.push(setTimeout(radarParar, 13500));
+  }
+  $('radar').addEventListener('pointerdown', e => { e.stopPropagation(); radarParar(); });
+
   /* Sensores del medidor: cámara, agitar, soplar y GPS. Como necesitan permiso y un toque (iPhone),
      primero se enseña el «calibrador de azufre», y con ese toque se piden. */
   const modos = { camara: false, agitar: false, soplar: false, gps: false };
@@ -1286,7 +1340,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
     chip('📡 Sensor real: zorra a ' + Math.round(d) + ' m');
   }
   function pararBromas() {
-    llamada(false); $('aviso').hidden = true; $('noti').hidden = true; $('ojos').hidden = true; $('cebo').hidden = true; ceboPend = [];
+    llamada(false); radarParar(); $('aviso').hidden = true; $('noti').hidden = true; $('ojos').hidden = true; $('cebo').hidden = true; ceboPend = [];
     camara(false); agitar(false); soplar(false); sensorGps(false); narrAuto = false; ZDM.voz.callar(); chip('');
   }
   function alBroma(m) {
@@ -1310,6 +1364,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
     else if (b === 'colgar') llamada(false);
     else if (b === 'mensaje') notificacion(m.txt);
     else if (b === 'ojos') ojos();
+    else if (b === 'radar') radar();
     else if (b === 'identificar') identificar();
     else if (b === 'parar') pararBromas();
     else if (AVISOS[b]) aviso(b);

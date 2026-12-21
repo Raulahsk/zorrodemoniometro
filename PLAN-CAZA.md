@@ -2,7 +2,7 @@
 
 Estado: **pendiente de construir**. Escrito el 21-12-2026. Antes de empezar, lee `CONTEXTO.md`: describe cómo está hecha la app hoy, qué funciona y las reglas del proyecto.
 
-Progreso: Fase 0 ☑ · Fase 1 ☑ (falta la partida real con móviles) · Fase 2 ☑ · Fase 3 ☑ · Fase 4 ☑ (salvo la firma estable, que espera permiso)
+Progreso: Fase 0 ☑ · Fase 1 ☑ (falta la partida real con móviles) · Fase 2 ☑ · Fase 3 ☑ · Fase 4 ☑ (salvo la firma estable, que espera permiso) · Fase 5 ☑ (sonar, Bluetooth continuo, ruleta, certificados, test y radar)
 
 Este documento es el plan completo para añadir un juego de proximidad al Zorradeldemoniómetro (pilla-pilla, Marco Polo, «encuentra a la zorra»). También recoge más bromas para el medidor. La prioridad es que funcione igual de bien en iPhone y en Android, con la menor fricción posible.
 
@@ -47,7 +47,7 @@ Este documento es el plan completo para añadir un juego de proximidad al Zorrad
 - **Ultrasonido en iPhone:** Safari filtra por encima de ~16 kHz.
 - **App nativa de iPhone:** exige Xcode y una cuenta de desarrollador de 99 €/año.
 
-El Bluetooth y el ultrasonido quedan como extra **solo para Android** (Fase 4).
+El Bluetooth queda como extra **solo para Android** (Fase 4). El ultrasonido acabó siendo el «sonar de azufre» y va también en iPhone desde la web (Fase 5).
 
 ---
 
@@ -311,6 +311,12 @@ Se lanzan desde el mando y funcionan también en iPhone:
 - Proximidad por Bluetooth entre móviles con la app: se anuncian y escanean entre sí por intensidad de señal. Da un «caliente/frío» sin GPS ni internet, en interiores.
 - Ultrasonido experimental (~18,5 kHz) para el «te quemas» en la misma habitación.
 - Firma estable del APK, que necesita guardar la clave como secreto del repositorio (pendiente de permiso).
+
+### Fase 5: localizar en interiores y más risas ☑
+- Sonar de azufre: pitidos casi inaudibles (18–19,5 kHz, uno por presa), escucha con FFT y autoprueba. Va en iPhone y Android sin app.
+- Bluetooth continuo (app Android): caliente/frío por intensidad de señal, suavizado, sustituye al GPS de cerca.
+- Ruleta infernal sincronizada, certificados (`diplomas.js`), `extras.html` (test de zorrismo, ruleta, títulos) y broma del radar falso.
+- Descartado a petición del usuario: «exorcismo a gritos».
 
 ---
 

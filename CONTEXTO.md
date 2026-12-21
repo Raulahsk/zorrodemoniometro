@@ -34,16 +34,22 @@ En git se usa el correo noreply de GitHub; no poner datos personales en ningún 
   - Medidor (`#medidor`).
   - Mando (`#mando`).
   - Superposición del modo discreto (`#discreto`) y `#toast`.
-- `caza.html` + `caza.js`: el juego «Caza a la Zorra del Demonio» (fases 1, 2 y 4 del plan).
+- `caza.html` + `caza.js`: el juego «Caza a la Zorra del Demonio» (fases 1, 2, 4 y 5 del plan).
+  - **Sonar de azufre** (opción `#optUltra`, se marca sola en «casa»): cada presa pita casi en silencio en su frecuencia (`SONAR_F` = 18,5/19/18/19,5 kHz según su orden en `presas()`), 700 ms cada 1,2 s. Los cazadores escuchan con `ZDM.sensores.oirTonos`; el nivel sale del 3.er valor más alto de los últimos 1,6 s. Autoprueba en «Preparar» (`chk.sonar`).
+  - `proximidad()` mezcla sonar y Bluetooth (`zdmBle`, suavizado) y manda en el medidor si da más que el GPS; en casa es lo único que mueve el tubo. Texto en `#fuenteJ`.
+  - **Ruleta infernal** (`#bRuleta`, `E.ruleta = {n, id, nombres, t}`): todos los móviles giran a la vez y paran en la misma persona; el anfitrión la deja elegida.
+  - Fin: `#bDiploma` saca el certificado según el papel.
+- `extras.html`: «El Confesionario Infernal»: test de zorrismo (10 preguntas, tarjeta para compartir), ruleta con nombres escritos (canvas) y fábrica de títulos. Enlazada desde el inicio y la portada de la caza.
+- `diplomas.js`: `ZDM.diploma({tipo, nombre, motivo})` (certificados 1080×1350 del «Arzobispado del Azufre», «NO VÁLIDO EN EL CIELO»), `ZDM.tarjetaTest`, `ZDM.mostrarImagen` (diálogo con Compartir/Guardar; prepara el PNG antes para que iPhone deje compartir).
 - Módulos compartidos (cargan en las dos páginas, todo cuelga de `window.ZDM`):
   - `red.js`: MQTT a mano (`ZDM.mqttCliente`, `ZDM.bus`).
   - `cripto.js`: sala `ZORRA-XXXX-XXXX`, HKDF→AES-GCM, pruebas HMAC de captura en franjas de 10 s.
   - `sonidos.js`: efectos sintetizados (`ZDM.efectos`) y narrador (`ZDM.voz`).
-  - `sensores.js`: GPS, brújula, movimiento, soplido, ultrasonido, Wake Lock, vibración y **`ZDM.pantallaCompleta()`** (pide pantalla completa en el primer toque, y en cada toque si se sale; no en botones `data-nofs` como Compartir; en iPhone no existe y se muestra el truco de «Añadir a pantalla de inicio»).
+  - `sensores.js`: GPS, brújula, movimiento, soplido, ultrasonido (`oirTonos(ac, frecs, alOir)`: dB sobre el ruido en varias frecuencias), Wake Lock, vibración y **`ZDM.pantallaCompleta()`** (pide pantalla completa en el primer toque, y en cada toque si se sale; no en botones `data-nofs` como Compartir; en iPhone no existe y se muestra el truco de «Añadir a pantalla de inicio»).
 - `jsqr.js` (+ `LICENSE-jsqr.txt`, Apache-2.0): lector de QR cuando no hay BarcodeDetector.
 - `qrcode.js`: qrcode-generator (MIT) incluido en el repo.
 - `sw.js`: service worker «primero la caché y se actualiza de fondo».
-  - **Subir `const V = 'zdm-vN'` en cada despliegue.** Ahora mismo es `zdm-v8`.
+  - **Subir `const V = 'zdm-vN'` en cada despliegue.** Ahora mismo es `zdm-v9`.
   - Los archivos nuevos se añaden a `BASE`.
 - `manifest.webmanifest`: PWA a pantalla completa, en vertical.
 - Iconos: `icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`.
@@ -161,7 +167,9 @@ En la app Android se usa `ZorroApp.vibrar(json)`.
 7. Alojada también en **https://zorrademoniometro.rappul.boo** (Cloudflare) — probada de extremo a extremo: service worker, QR, mando↔medidor por MQTT (+20, ¡Zorra ya!, Calma), sin errores.
 8. **Fases 0–4 del plan hechas** (diciembre de 2026): módulos compartidos, juego de caza completo (`caza.html`), bromas del medidor, app Android con permisos y Bluetooth, acciones del workflow a v5, pantalla completa automática y mucho más humor (medidor de azufre, «no hagas contacto visual», «zorra del demonio próxima»). Pruebas CDP en verde: medidor+mando con todas las bromas y partida de 3 pestañas.
 
-No probado en móviles reales: teclas de volumen en la app, botones de auriculares, háptico de iOS, la caza en la calle, el Bluetooth de la app y el ultrasonido. Pedir al usuario que lo pruebe si surge.
+9. **Fase 5 hecha** (21-12-2026): sonar de azufre por sonido casi inaudible (interiores, iPhone y Android), Bluetooth continuo caliente/frío (app), ruleta infernal sincronizada, certificados, `extras.html` con test de zorrismo y la broma del radar falso en el medidor («Zorra del demonio próxima: 300 m… ESTÁ DETRÁS DE TI»). El usuario pidió **no** hacer el «exorcismo a gritos». Pruebas CDP en verde (sonar con micrófono simulado, ruleta en 3 pestañas, Bluetooth simulado, radar).
+
+No probado en móviles reales: teclas de volumen en la app, botones de auriculares, háptico de iOS, la caza en la calle, el Bluetooth de la app y el sonar (depende de altavoz y micrófono de cada móvil; algunos filtran por encima de 18 kHz). Pedir al usuario que lo pruebe si surge.
 
 ## 7. Qué falta (en orden)
 1. **Partida real** con al menos un iPhone y un Android, en la calle y en casa (criterio final de la fase 1). Pedir al usuario que la pruebe y ajustar lo que falle (precisión del GPS, flecha, sonido con el modo silencio, Bluetooth de la app).

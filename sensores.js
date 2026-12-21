@@ -147,24 +147,31 @@
     },
 
     /* ---------- oído de murciélago: detecta el pitido de ~18,5 kHz (experimental; en iPhone Safari lo filtra) ---------- */
-    async oirUltrasonido(ac, alOir) {
+    /* Sonar: escucha varios tonos agudos a la vez y da, para cada uno, cuántos dB asoma por encima del ruido
+       (la mediana de la banda 16,5–20 kHz, quitando los propios tonos). Llama a alOir([dB, dB, …]) cada ~100 ms. */
+    async oirTonos(ac, frecs, alOir) {
       const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       const src = ac.createMediaStreamSource(s), an = ac.createAnalyser();
-      an.fftSize = 4096; an.smoothingTimeConstant = 0.2; src.connect(an);
-      const d = new Float32Array(an.frequencyBinCount), bin = f => Math.round(f / (ac.sampleRate / an.fftSize));
+      an.fftSize = 8192; an.smoothingTimeConstant = 0; src.connect(an);
+      const d = new Float32Array(an.frequencyBinCount), hz = ac.sampleRate / an.fftSize, bin = f => Math.round(f / hz);
+      const bs = frecs.map(bin), anchoQuitar = Math.ceil(150 / hz);
+      const fondoIdx = [];
+      for (let i = bin(16500); i <= Math.min(bin(20000), d.length - 1); i++) if (!bs.some(b => Math.abs(i - b) <= anchoQuitar)) fondoIdx.push(i);
+      const tmp = new Float32Array(fondoIdx.length);
       let vivo = true;
       const bucle = () => {
         if (!vivo) return;
         an.getFloatFrequencyData(d);
-        const b = bin(18500), pico = Math.max(d[b - 1], d[b], d[b + 1]);
-        let fondo = 0; for (let i = bin(17000); i < bin(17600); i++) fondo += d[i];
-        fondo /= (bin(17600) - bin(17000)) || 1;
-        alOir(pico - fondo);    // dB por encima del ruido de alrededor
-        setTimeout(bucle, 150);
+        fondoIdx.forEach((i, k) => { tmp[k] = d[i]; });
+        tmp.sort();
+        const fondo = Math.max(tmp[tmp.length >> 1], -140);   // con silencio digital puro saldría -Infinity
+        alOir(bs.map(b => Math.max(-60, Math.max(d[b - 1], d[b], d[b + 1]) - fondo)));
+        setTimeout(bucle, 100);
       };
       bucle();
       return { parar() { vivo = false; s.getTracks().forEach(t => t.stop()); try { src.disconnect(); } catch (e) {} } };
     },
+    async oirUltrasonido(ac, alOir) { return this.oirTonos(ac, [18500], v => alOir(v[0])); },
 
     /* ---------- pantalla siempre encendida ---------- */
     _wake: null, _video: null,

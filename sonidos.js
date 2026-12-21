@@ -183,8 +183,8 @@
         o.connect(g); o2.connect(g); g.connect(salida);
         [o, o2].forEach(x => { x.start(t); x.stop(t + ms / 1000 + 0.05); });
       },
-      // Pitido de ultrasonido (~18,5 kHz) muy bajito, para el «estás en esta habitación» (experimental, Android).
-      ultrasonido(ms) { const t = ahora(); const o = osc('sine', 18500), g = ganancia(0); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.25, t + 0.02); g.gain.setValueAtTime(0.25, t + ms / 1000 - 0.02); g.gain.linearRampToValueAtTime(0, t + ms / 1000); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + ms / 1000 + 0.02); },
+      // Pitido casi inaudible (17,5–19,5 kHz) para el sonar de azufre: rampas suaves para que no haga «clic» audible.
+      ultrasonido(ms, f, vol) { const t = ahora(), v = vol || 0.25; const o = osc('sine', f || 18500), g = ganancia(0); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.03); g.gain.setValueAtTime(v, t + ms / 1000 - 0.03); g.gain.linearRampToValueAtTime(0, t + ms / 1000); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + ms / 1000 + 0.02); },
       ruido(seg, vol) { const s = ac.createBufferSource(), g = ganancia(vol || 0.2); s.buffer = ruidoBuf(seg || 0.3); s.connect(g); g.connect(salida); s.start(); }
     };
     return fx;

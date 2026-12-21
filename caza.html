@@ -90,6 +90,7 @@ select{min-height:50px;border-radius:12px;border:2px solid var(--line);backgroun
 .ladoJ{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;text-align:center}
 .banda{font-family:Bungee,Impact,sans-serif;font-size:clamp(22px,7.5vw,36px);line-height:1.05;color:var(--c);text-shadow:0 0 18px var(--c)}
 .sub{color:var(--dim);font-size:15px;min-height:2.9em}
+.fuente{margin:0;font-size:13px;font-weight:600;color:#7fd6ff;background:#06121a;border:1px solid #1d4a63;border-radius:12px;padding:6px 10px}
 .brujula{position:relative;display:grid;place-items:center;min-height:120px}
 .brujula svg{width:min(150px,40vw);height:auto;transition:transform .15s linear;filter:drop-shadow(0 0 12px var(--c))}
 .brujula small{position:absolute;bottom:0;left:0;right:0;color:var(--dim);font-size:13px}
@@ -136,6 +137,11 @@ body.quemas{animation:flash .34s steps(2,jump-none) infinite}
 #celebra span{font-size:20px;font-weight:800;display:block;margin-top:12px}
 #celebra svg{width:min(160px,40vw);animation:gira 1s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
+#ruleta{z-index:185;background:radial-gradient(circle,#5a0a14,#12060a 72%)}
+#ruleta p{font-size:20px;font-weight:800;color:#d7b4aa;margin-bottom:14px}
+#ruleta b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(34px,12vw,80px);line-height:1.05;color:#ffd400;display:block;text-shadow:0 0 24px #ff5a1f;overflow-wrap:anywhere}
+#ruleta span{display:block;margin-top:16px;font-size:22px;font-weight:800;min-height:1.5em}
+#ruleta.fin{animation:flash .3s steps(2,jump-none) 6}
 #cuenta{z-index:160;background:rgba(18,6,10,.94)}
 #cuenta b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(90px,40vw,220px);line-height:1;color:#ff1f3d;text-shadow:0 0 40px #ff0033}
 #cuenta p{font-size:20px;font-weight:800;max-width:24ch}
@@ -211,6 +217,7 @@ body.quemas{animation:flash .34s steps(2,jump-none) infinite}
       </details>
     </div>
     <p id="iosTipCaza" class="dim peq" hidden>📱 En iPhone, para jugar a pantalla completa: Compartir → «Añadir a pantalla de inicio» y ábrelo desde ahí.</p>
+    <a class="btn3" href="extras.html">⛪ El Confesionario Infernal: test, ruleta y certificados</a>
     <a class="btn3" href="./">← Volver al Zorradeldemoniómetro</a>
   </div>
 </section>
@@ -230,7 +237,7 @@ body.quemas{animation:flash .34s steps(2,jump-none) infinite}
     <fieldset>
       <legend>Lugar</legend>
       <div class="opciones">
-        <label><input type="radio" name="lugar" value="casa"><b>🏠 Casa / interior</b><small>Sin GPS: solo Marco Polo y oído fino.</small></label>
+        <label><input type="radio" name="lugar" value="casa"><b>🏠 Casa / interior</b><small>Sin GPS: sonar de azufre, Bluetooth (app) y Marco Polo.</small></label>
         <label><input type="radio" name="lugar" value="parque" checked><b>🌳 Parque</b><small>Zona de 300 m.</small></label>
         <label><input type="radio" name="lugar" value="barrio"><b>🏘️ Barrio</b><small>Zona de 800 m. Trae zapatillas.</small></label>
       </div>
@@ -246,7 +253,7 @@ body.quemas{animation:flash .34s steps(2,jump-none) infinite}
     </fieldset>
     <label class="check"><input id="optCartas" type="checkbox" checked> Cartas de poder (en caza clásica)</label>
     <label class="check"><input id="optVarias" type="checkbox" checked> Dos zorras si sois 6 o más</label>
-    <label class="check"><input id="optUltra" type="checkbox"> Pitido de murciélago: la zorra emite ultrasonido y los móviles cazadores lo «oyen» (experimental, pide micrófono)</label>
+    <label class="check"><input id="optUltra" type="checkbox"> 🦇 Sonar de azufre: el móvil de la zorra pita casi en silencio y los cazadores lo oyen a unos metros. Va genial en interiores (pide micrófono)</label>
     <button id="bCrearSala" class="btn" type="button">Abrir el portal</button>
     <button class="btn3" type="button" data-ir="portada">← Atrás</button>
   </div>
@@ -279,6 +286,7 @@ body.quemas{animation:flash .34s steps(2,jump-none) infinite}
         <label for="elegirZorra">¿Quién es la zorra?</label>
         <select id="elegirZorra"><option value="">Que lo decida el infierno (al azar)</option></select>
       </div>
+      <button id="bRuleta" class="btn2" type="button">🎰 Ruleta infernal (lo ven todos los móviles)</button>
       <button id="bEmpezar" class="btn" type="button">Empezar la cacería</button>
     </div>
     <p id="esperaTxt" class="dim centro" hidden>Esperando a que el anfitrión empiece… afilad las cruces.</p>
@@ -308,6 +316,7 @@ body.quemas{animation:flash .34s steps(2,jump-none) infinite}
           <div>
             <div class="banda" id="bandaJ">Buscando…</div>
             <p class="sub" id="subJ">Calibrando el olfato infernal.</p>
+            <p class="fuente" id="fuenteJ" hidden></p>
           </div>
           <div class="brujula" id="brujulaJ">
             <svg viewBox="0 0 100 100" id="flecha" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/><path d="M50 6 L68 58 L50 48 L32 58 Z" fill="var(--c)"/><text x="50" y="92" text-anchor="middle" font-size="12" fill="#fff" opacity=".6">🦊</text></svg>
@@ -364,6 +373,7 @@ body.quemas{animation:flash .34s steps(2,jump-none) infinite}
     <h2>Premios (inmerecidos)</h2>
     <ul class="premios" id="premios"></ul>
     <button id="bCompartir" data-nofs class="btn" type="button">Compartir el informe</button>
+    <button id="bDiploma" class="btn2" type="button">📜 Mi certificado oficial (falsísimo)</button>
     <button id="bRevancha" class="btn2" type="button" hidden>🔁 Revancha (misma sala, zorra nueva)</button>
     <p id="revanchaTxt" class="dim centro" hidden>Si el anfitrión pide revancha, volveréis a la sala solos.</p>
     <button id="bSalirFin" class="btn3" type="button">Salir</button>
@@ -384,6 +394,7 @@ body.quemas{animation:flash .34s steps(2,jump-none) infinite}
   </div>
 </div>
 <div id="bolsillo" class="capa" hidden><p>Mantén el dedo 1,5 s para desbloquear</p></div>
+<div id="ruleta" class="capa" hidden aria-live="assertive"><div><p id="ruletaSub">El infierno está decidiendo…</p><b id="ruletaNom">…</b><span id="ruletaFin"></span></div></div>
 <div id="celebra" class="capa" hidden><div><svg viewBox="0 0 200 190" aria-hidden="true"><use href="#zorro"/></svg><b id="celebraTit">¡EXORCISMO COMPLETADO!</b><span id="celebraSub"></span></div></div>
 <div id="cuenta" class="capa" hidden><div><b id="cuentaN">5</b><p id="cuentaTxt"></p></div></div>
 <div id="pausaCapa" class="capa" hidden><div><b>⏸ Pausa de seguridad</b><span class="reloj" id="pausaReloj">1:00</span><p id="pausaTxt" class="dim"></p><p style="margin-top:16px"><button id="bReanudar" class="btn2" type="button">Reanudar</button></p></div></div>
@@ -395,7 +406,7 @@ body.quemas{animation:flash .34s steps(2,jump-none) infinite}
     <ul class="lista" id="checklist2"></ul>
     <button id="bPreparar2" class="btn2" type="button">Preparar mi móvil otra vez</button>
     <label class="check"><input id="optVoz" type="checkbox" checked> Narrador con voz</label>
-    <label class="check" id="ultraCaja" hidden><input id="optUltraLocal" type="checkbox"> Pitido de murciélago (ultrasonido, experimental)</label>
+    <label class="check" id="ultraCaja" hidden><input id="optUltraLocal" type="checkbox"> 🦇 Oído de murciélago (sonar de azufre en este móvil)</label>
     <p class="dim peq" id="bleTxt" hidden></p>
     <button id="bAbandonar" class="btn3" type="button">Abandonar la partida</button>
     <button id="bCerrarAj" class="btn" type="button">Volver a la cacería</button>
@@ -410,6 +421,7 @@ body.quemas{animation:flash .34s steps(2,jump-none) infinite}
 <script src="cripto.js"></script>
 <script src="sonidos.js"></script>
 <script src="sensores.js"></script>
+<script src="diplomas.js"></script>
 <script src="caza.js"></script>
 </body>
 </html>

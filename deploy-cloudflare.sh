@@ -4,5 +4,5 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 rm -rf dist && mkdir dist
-cp index.html caza.html caza.js red.js cripto.js sonidos.js sensores.js jsqr.js LICENSE-jsqr.txt qrcode.js sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png _headers dist/
+cp index.html caza.html caza.js extras.html diplomas.js red.js cripto.js sonidos.js sensores.js jsqr.js LICENSE-jsqr.txt qrcode.js sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png _headers dist/
 npx -y wrangler deploy

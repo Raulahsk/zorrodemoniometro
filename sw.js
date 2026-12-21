@@ -1,13 +1,13 @@
 // Guarda la app en el móvil para que abra sin cobertura.
-const V = 'zdm-v8';
-const BASE = ['./', './index.html', './qrcode.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './red.js', './cripto.js', './sonidos.js', './sensores.js', './jsqr.js', './caza.html', './caza.js'];
+const V = 'zdm-v9';
+const BASE = ['./', './index.html', './qrcode.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './red.js', './cripto.js', './sonidos.js', './sensores.js', './jsqr.js', './caza.html', './caza.js', './diplomas.js', './extras.html'];
 
 // Cloudflare redirige caza.html → /caza: una respuesta «redirigida» no se puede servir a una navegación,
 // así que se guarda una copia limpia.
 const limpia = r => r.redirected ? r.blob().then(b => new Response(b, { status: r.status, statusText: r.statusText, headers: r.headers })) : r;
 const traer = u => fetch(u, { cache: 'no-cache' }).then(limpia);
 // Cada página tiene su propia copia (antes toda navegación devolvía index.html).
-const pagina = url => /\/caza(\.html)?$/.test(url.pathname) ? './caza.html' : './';
+const pagina = url => /\/caza(\.html)?$/.test(url.pathname) ? './caza.html' : /\/extras(\.html)?$/.test(url.pathname) ? './extras.html' : './';
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => Promise.all(BASE.map(u => traer(u).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); }))))

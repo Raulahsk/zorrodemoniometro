@@ -302,6 +302,8 @@
     const inicial = primeraVez; primeraVez = false;
     if (E.fase === 'sala') {
       if (pantalla !== 'sala') { ir('sala'); pararJuego(); }
+      if (E.ultra && chk.sonido !== undefined && ultraMic === null && chk.sonar == null) activarUltra(true);   // pulsó «Preparar» antes de saber que había sonar
+      if (E.ruleta && !inicial && (!prev || !prev.ruleta || prev.ruleta.n !== E.ruleta.n) && now() - E.ruleta.t < 6000) girarRuleta(E.ruleta);
       pintarSala(); return;
     }
     if (E.fase === 'juego') {
@@ -354,6 +356,8 @@
   }
   document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
   $('bCrear').onclick = () => { if (leerNombre()) ir('crear'); };
+  // En casa el GPS no sirve: el sonar se marca solo.
+  document.querySelectorAll('input[name=lugar]').forEach(r => r.addEventListener('change', () => { if (r.checked && r.value === 'casa') $('optUltra').checked = true; }));
   $('bCrearSala').onclick = async () => {
     const val = n => (document.querySelector('input[name="' + n + '"]:checked') || {}).value;
     const codigo = ZDM.nuevaSala();
@@ -430,6 +434,50 @@
     } else location.href = location.pathname;
   }
 
+  /* Ruleta infernal: el anfitrión la lanza y todos los móviles giran a la vez y paran en la misma persona. */
+  $('bRuleta').onclick = () => {
+    if (!soyArbitro() && E.anf !== yo.id) return;
+    audio.desbloquear();
+    const ids = [...vistos.keys()].filter(vivoEnSala).sort((a, b) => vistos.get(a).orden - vistos.get(b).orden);
+    if (ids.length < 2) { toast('Una ruleta con una sola persona es un espejo.'); return; }
+    const id = rnd(ids);
+    cambiar(e => { e.ruleta = { n: ((e.ruleta && e.ruleta.n) || 0) + 1, id, nombres: ids.map(i => i === yo.id ? yo.nombre : vistos.get(i).nombre || '…'), t: now() + 400 }; });
+  };
+  const RULETA_SUB = ['Consultando con Satanás…', 'Agitando los huesos…', 'Leyendo el azufre…', 'Preguntando a la ouija…', 'Sacrificando una galleta…'];
+  let ruletaGirando = 0;
+  function girarRuleta(r) {
+    const n = r.n; ruletaGirando = n;
+    const capa = $('ruleta'), nom = $('ruletaNom');
+    const nombreGan = r.id === yo.id ? yo.nombre : (vistos.get(r.id) || {}).nombre || 'Alguien';
+    capa.classList.remove('fin'); capa.hidden = false; $('ruletaFin').textContent = ''; $('ruletaSub').textContent = rnd(RULETA_SUB);
+    const f = fx(); voz.decir('Ruleta infernal. Que el infierno decida.', { cortar: true });
+    const fin = r.t + 5200;
+    let ult = '', paso = 70;
+    const tic = () => {
+      if (ruletaGirando !== n) return;
+      if (now() >= fin) {
+        nom.textContent = nombreGan;
+        capa.classList.add('fin');
+        const yoMismo = r.id === yo.id;
+        $('ruletaFin').textContent = yoMismo ? '¡ERES TÚ! Eres la zorra del demonio. Disimula.' : '¡ES LA ZORRA DEL DEMONIO! No hagas contacto visual.';
+        $('ruletaSub').textContent = 'El Infierno ha hablado:';
+        if (f) { f.campana(3); setTimeout(() => f.risa(), 600); }
+        vibrar(yoMismo ? [300, 100, 300, 100, 800] : [200, 80, 200]);
+        voz.decir('El Infierno ha hablado. ' + (yoMismo ? 'Eres tú. Eres la zorra del demonio.' : nombreGan + ' es la zorra del demonio.'));
+        if (E.anf === yo.id) { pintarSala(); $('elegirZorra').value = r.id; }
+        setTimeout(() => { if (ruletaGirando === n) capa.hidden = true; }, 4200);
+        return;
+      }
+      let s; do { s = rnd(r.nombres); } while (r.nombres.length > 1 && s === ult);
+      ult = s; nom.textContent = s;
+      if (f) f.blip(500 + Math.random() * 400, 0.06);
+      const queda = fin - now();
+      paso = queda < 1500 ? 380 : queda < 2800 ? 200 : queda < 4000 ? 120 : 70;
+      setTimeout(tic, Math.min(paso, Math.max(20, queda)));
+    };
+    setTimeout(tic, Math.max(0, r.t - now()));
+  }
+
   $('bEmpezar').onclick = () => {
     if (!soyArbitro() && E.anf !== yo.id) return;
     audio.desbloquear();
@@ -463,6 +511,7 @@
   const chk = {};
   const CHK = [
     ['sonido', '🔊', 'Sonido', 'Si no suena, sube el volumen y quita el modo silencio.'],
+    ['sonar', '🦇', 'Sonar de azufre (oído de murciélago)', 'Este móvil no oye bien los pitidos: tira de MARCO y de orejas. Prueba a quitar la funda.'],
     ['voz', '🗣️', 'Voz del narrador', 'Sin voz: el narrador escribirá abajo, como un subtítulo.'],
     ['brujula', '🧭', 'Brújula', 'Sin brújula: la flecha dirá «hacia el norte, sur…» en texto. Usa MARCO.'],
     ['gps', '📍', 'Ubicación', 'Actívala en Ajustes → Privacidad → Localización → navegador.'],
@@ -473,7 +522,7 @@
   function pintarChecklist() {
     [$('checklist'), $('checklist2')].forEach(ul => {
       ul.hidden = false;
-      ul.replaceChildren(...CHK.map(([k, ic, nom, ayuda]) => {
+      ul.replaceChildren(...CHK.filter(([k]) => k !== 'sonar' || (E && E.ultra)).map(([k, ic, nom, ayuda]) => {
         const li = document.createElement('li'), st = chk[k];
         const icono = document.createElement('span'); icono.textContent = st === true ? '✅' : st === false ? '⚠️' : '⏳';
         const b = document.createElement('b'); b.textContent = ic + ' ' + nom;
@@ -558,8 +607,11 @@
     audio.desbloquear();
     ZDM.sensores.pantallaEncendida();
     if (E.lugar !== 'casa') arrancarGps();
-    if (window.ZorroApp && ZorroApp.ble) try { ZorroApp.ble(yo.id.slice(0, 8)); $('bleTxt').hidden = false; $('bleTxt').textContent = '📶 Bluetooth activo: a menos de 3 m te delata el móvil.'; } catch (e) {}
+    if (window.ZorroApp && ZorroApp.ble) try { ZorroApp.ble(yo.id.slice(0, 8)); $('bleTxt').hidden = false; $('bleTxt').textContent = '📶 Bluetooth activo: los móviles con la app se huelen entre sí hasta unos 15 m.'; } catch (e) {}
     $('ultraCaja').hidden = !E.ultra;
+    if (E.ultra && esCazador(yo.id) && ultraMic === null) activarUltra(true);
+    if (E.ultra && esPresa(yo.id) && ultraMic) activarUltra(false);   // la zorra pita, no escucha
+    if (E.ultra && esPresa(yo.id)) toast('🦇 Sonar activo: sube el volumen a tope. Tu móvil pitará casi en silencio (los perros no opinan igual).', 6000);
     bucleJ = setInterval(tick, 250);
     tick();
   }
@@ -595,9 +647,60 @@
     return mejor;
   }
   let bleVistos = new Map();
-  window.zdmBle = (h, rssi) => { bleVistos.set(String(h).toLowerCase(), { rssi: +rssi, t: Date.now() }); };
+  // Bluetooth (app Android): de -95 dBm (nada) a -50 dBm (pegados), suavizado porque la señal baila mucho.
+  window.zdmBle = (h, rssi) => {
+    h = String(h).toLowerCase();
+    const n = clamp((+rssi + 95) / 45 * 100, 0, 100), prev = bleVistos.get(h);
+    const suave = prev && Date.now() - prev.t < 6000 ? prev.suave * 0.7 + n * 0.3 : n;
+    bleVistos.set(h, { rssi: +rssi, t: Date.now(), suave });
+  };
   window.zdmTecla = t => { if (t === 'up' && E && E.fase === 'juego' && esCazador(yo.id)) $('bMarco').click(); };
-  let ultraCerca = 0, ultraMic = null, ultraEmisor = 0;
+  /* Sonar de azufre: cada presa pita en su frecuencia (casi inaudible); los cazadores escuchan todas.
+     Las paredes frenan el sonido: si se oye, está en tu habitación o en la de al lado. */
+  const SONAR_F = [18500, 19000, 18000, 19500];
+  const frecDe = id => SONAR_F[Math.max(0, presas().indexOf(id)) % SONAR_F.length];
+  let ultraMic = null, ultraEmisor = 0, sonarAuto = null;
+  const sonarHist = SONAR_F.map(() => []), sonarSuave = SONAR_F.map(() => 0);
+  function alOirSonar(v) {
+    v.forEach((db, i) => { const h = sonarHist[i]; h.push(db); if (h.length > 16) h.shift(); });
+    if (sonarAuto) sonarAuto.max = Math.max(sonarAuto.max, v[0]);
+  }
+  function sonarNivel(id) {
+    const i = SONAR_F.indexOf(frecDe(id)), h = sonarHist[i];
+    if (h.length < 8) return null;
+    const pico = h.slice().sort((a, b) => b - a)[2];     // el tercer más alto: el pitido dura más que un chasquido
+    const n = clamp((pico - 9) / 32 * 100, 0, 100);
+    sonarSuave[i] = sonarSuave[i] * 0.75 + n * 0.25;
+    return sonarSuave[i];
+  }
+  function proximidad() {
+    let mejor = null;
+    presas().forEach(id => {
+      const b = bleVistos.get(id.slice(0, 8));
+      if (b && Date.now() - b.t < 6000 && (!mejor || b.suave > mejor.nivel)) mejor = { id, nivel: b.suave, fuente: 'ble' };
+      if (ultraMic) { const s = sonarNivel(id); if (s != null && (!mejor || s > mejor.nivel)) mejor = { id, nivel: s, fuente: 'sonar' }; }
+    });
+    return mejor;
+  }
+  function pintarFuente(prox, nivelGps) {
+    const el = $('fuenteJ');
+    if (!prox || (nivelGps != null && prox.nivel < nivelGps)) { el.hidden = true; return; }
+    el.hidden = false;
+    const n = prox.nivel;
+    el.textContent = prox.fuente === 'ble'
+      ? '📶 Bluetooth: ' + (n > 85 ? '¡a un par de metros! Huele a azufre fresco.' : n > 55 ? 'a pocos metros. Las paredes engañan, ella también.' : 'anda por la zona, o eso dice la antena.')
+      : n < 8 ? '🦇 Sonar: silencio absoluto. No está en esta habitación (o se ha comido el móvil).'
+      : '🦇 Sonar: ' + (n > 80 ? '¡está en ESTA habitación, muy cerca! No hagas contacto visual.' : n > 45 ? 'está en esta habitación o en la de al lado.' : 'se oye flojito: habitación de al lado, armario o ultratumba.') + ' Gira despacio: tu cuerpo tapa el pitido y te chiva la dirección.';
+  }
+  function nivelCaz(nivel) {
+    const banda = bandaDe(nivel);
+    pintarTubo('J', nivel, banda, BANDAS_CAZ);
+    if (banda !== ultBanda) {
+      if (banda > ultBanda && ultBanda >= 0) { narrar(N.bandaCaz[banda]); vibrar(banda >= 4 ? [200, 80, 200, 80, 200] : 120); const f = fx(); if (f) f.blip(400 + banda * 160, 0.2); }
+      ultBanda = banda;
+    }
+    return banda;
+  }
 
   let capturaApp = null;   // en la app de Android, volumen + = ¡MARCO! (solo cazadores en partida)
   setInterval(() => {
@@ -641,8 +744,8 @@
       if (rapido > 40 && Date.now() - avisoVel > 60000) { avisoVel = Date.now(); narrar(rnd(N.veloz)); }
     }
     // Ultrasonido
-    if (E.ultra && ultraMic === null && $('optUltraLocal').checked) activarUltra(true);
-    if (E.ultra && soyPresa && ultraMic && Date.now() - ultraEmisor > 3000 && !E.pausa) { ultraEmisor = Date.now(); const f = fx(); if (f) f.ultrasonido(350); }
+    if (E.ultra && !soyPresa && ultraMic === null && $('optUltraLocal').checked) activarUltra(true);
+    if (E.ultra && soyPresa && !enCuentaYa && !E.pausa && Date.now() - ultraEmisor > 1200) { ultraEmisor = Date.now(); const f = fx(); if (f) f.ultrasonido(700, frecDe(yo.id), 0.4); }
 
     if (soyPresa) tickPresa(t, casa); else tickCazador(t, casa, cong);
   }
@@ -664,24 +767,40 @@
     $('bMarco').querySelector('i').style.width = Date.now() < marcoHasta ? (100 * (1 - (marcoHasta - Date.now()) / cd)) + '%' : '0';
     $('bPillada').disabled = cong || !!E.pausa;
     const flecha = $('flecha');
-    if (casa) {
-      $('bandaJ').textContent = poloInfo && Date.now() < poloInfo.hasta ? '¡POLO!' : 'Modo casa';
-      $('subJ').textContent = poloInfo && Date.now() < poloInfo.hasta ? 'Escucha: el grito sale de su móvil.' : 'Sin radar: usa MARCO y las orejas. La zorra no puede no contestar.';
-      $('brujulaJ').hidden = true; $('distJ').hidden = true; $('relleno' + 'J').style.height = '0';
-      return;
-    }
-    $('brujulaJ').hidden = false;
     if (efectoActivo('niebla')) {
+      $('brujulaJ').hidden = casa; $('fuenteJ').hidden = true;
       document.documentElement.style.setProperty('--c', '#9a9a9a');
       $('bandaJ').textContent = 'NIEBLA INFERNAL'; $('subJ').textContent = 'La zorra ha soltado niebla. No se ve ni el azufre.';
       $('rellenoJ').style.height = (40 + 30 * Math.sin(t / 300)) + '%'; flecha.style.opacity = '0.15'; $('distJ').hidden = true;
       return;
     }
+    const prox = proximidad();
+    if (casa) {
+      const polo = poloInfo && Date.now() < poloInfo.hasta;
+      $('brujulaJ').hidden = true; $('distJ').hidden = true;
+      if (prox) {
+        nivelCaz(prox.nivel); pintarFuente(prox, null);
+        if (polo) { $('bandaJ').textContent = '¡POLO!'; $('subJ').textContent = 'Escucha: el grito sale de su móvil.'; }
+        return;
+      }
+      $('fuenteJ').hidden = true;
+      $('bandaJ').textContent = polo ? '¡POLO!' : 'Modo casa';
+      $('subJ').textContent = polo ? 'Escucha: el grito sale de su móvil.' : E.ultra ? 'Activa el oído de murciélago (⚙️) para el sonar. Mientras, MARCO y orejas.' : 'Sin radar: usa MARCO y las orejas. La zorra no puede no contestar.';
+      $('rellenoJ').style.height = '0';
+      return;
+    }
+    $('brujulaJ').hidden = false;
     flecha.style.opacity = '1';
     const obj = masCercano(presas());
     let objetivo = obj;
     if (poloInfo && Date.now() < poloInfo.hasta && poloInfo.p) objetivo = { id: poloInfo.id, p: poloInfo.p, d: ZDM.geo.distancia(miPos || poloInfo.p, poloInfo.p), polo: true };
+    if ((!objetivo || !miPos) && prox && prox.nivel > 2) {
+      nivelCaz(prox.nivel); pintarFuente(prox, null);
+      flecha.style.opacity = '0.15'; $('distJ').hidden = true; $('brujulaTxt').textContent = 'Sin GPS, pero el oído no falla.';
+      return;
+    }
     if (!objetivo || !miPos) {
+      $('fuenteJ').hidden = true;
       $('bandaJ').textContent = !miPos ? 'Sin GPS' : 'En el infierno';
       $('subJ').textContent = !miPos ? 'Buscando satélites… o demonios. Sal a cielo abierto.' : 'La zorra se ha escondido en el infierno (no llega su señal). Prueba con MARCO.';
       $('rellenoJ').style.height = '0'; $('brujulaTxt').textContent = 'La flecha está de vacaciones.'; $('distJ').hidden = true;
@@ -692,20 +811,13 @@
     let nivel = nivelDe(objetivo.d);
     const borracho = (miPos.accReal || miPos.acc) > 25 || objetivo.p.acc > 25;
     if (borracho) nivel = clamp(nivel + Math.sin(t / 700) * 8, 0, 100);
-    // Bluetooth (app Android): a menos de ~3 m no hay duda.
-    const ble = bleVistos.get(objetivo.id.slice(0, 8));
-    if (ble && Date.now() - ble.t < 4000 && ble.rssi > -65) nivel = Math.max(nivel, 96);
-    if (Date.now() - ultraCerca < 2500) nivel = Math.max(nivel, 80);
-    const banda = bandaDe(nivel);
-    pintarTubo('J', nivel, banda, BANDAS_CAZ);
+    // De cerca mandan el Bluetooth y el sonar: el GPS no da para tanto.
+    const nivelGps = nivel;
+    if (prox && prox.nivel > nivel) nivel = prox.nivel;
+    const banda = nivelCaz(nivel);
+    pintarFuente(prox, nivelGps);
     if (borracho && Math.random() < 0.01) $('subJ').textContent = 'GPS borracho: ha bebido agua bendita y ve doble.';
     if (objetivo.polo) { $('bandaJ').textContent = '¡POLO!'; $('subJ').textContent = 'Grito localizado. La flecha apunta al eco.'; }
-    if (ble && Date.now() - ble.t < 4000 && ble.rssi > -65) $('subJ').textContent = '📶 Su móvil está a menos de 3 metros. Bluetooth no miente.';
-    if (Date.now() - ultraCerca < 2500) $('subJ').textContent = '🦇 Pitido de murciélago detectado: está a pocos metros.';
-    if (banda !== ultBanda) {
-      if (banda > ultBanda && ultBanda >= 0) { narrar(N.bandaCaz[banda]); vibrar(banda >= 4 ? [200, 80, 200, 80, 200] : 120); const f = fx(); if (f) f.blip(400 + banda * 160, 0.2); }
-      ultBanda = banda;
-    }
     // Flecha con error a propósito (más error cuanto más cerca: el GPS no da para tanto).
     if (Date.now() - errT > 15000) { errT = Date.now(); errFlecha = (Math.random() * 2 - 1) * (objetivo.polo ? 5 : 22); }
     const r = ZDM.geo.rumbo(miPos, objetivo.p) + errFlecha + (banda >= 4 ? Math.sin(t / 400) * 35 : 0);
@@ -919,9 +1031,15 @@
     ultraMic = false;            // pidiendo
     audio.desbloquear();
     try {
-      ultraMic = await ZDM.sensores.oirUltrasonido(audio.ac, db => { if (db > 18 && E && !esPresa(yo.id)) ultraCerca = Date.now(); });
+      ultraMic = await ZDM.sensores.oirTonos(audio.ac, SONAR_F, alOirSonar);
       $('optUltraLocal').checked = true;
-    } catch (e) { ultraMic = null; $('optUltraLocal').checked = false; toast('Sin micrófono no hay oído de murciélago.'); }
+      // Autoprueba: el móvil se pita a sí mismo. Si no se oye ni a sí mismo, malo.
+      if (chk.sonar == null) {
+        sonarAuto = { max: -99 };
+        const f = fx(); if (f) [0, 900, 1800].forEach(d => setTimeout(() => f.ultrasonido(600, SONAR_F[0], 0.4), d));
+        setTimeout(() => { chk.sonar = !!sonarAuto && sonarAuto.max > 12; sonarAuto = null; pintarChecklist(); }, 3000);
+      }
+    } catch (e) { ultraMic = null; $('optUltraLocal').checked = false; chk.sonar = false; pintarChecklist(); toast('Sin micrófono no hay oído de murciélago.'); }
   }
 
   /* ------------------------------------------------------------------ marcador ------------------------------------------------------------------ */
@@ -1075,6 +1193,17 @@
       }
     }
     pintarLienzo(Infinity);
+  };
+  // Certificado oficial (y falsísimo) según cómo te haya ido.
+  $('bDiploma').onclick = async () => {
+    if (!E) return;
+    const caps = (E.caps || []).filter(c => c.caz === yo.id).length;
+    const fuiZorra = esZorra(yo.id) || (E.caps || []).some(c => c.presa === yo.id);
+    const pillada = (E.caps || []).some(c => c.presa === yo.id);
+    const tipo = caps ? 'exorcista' : fuiZorra ? (pillada ? 'exorcizada' : 'inexorcizable') : 'asistencia';
+    const p = premiosCalc.find(x => String(x.quien).includes(yo.nombre));
+    const cv = await ZDM.diploma({ tipo, nombre: yo.nombre, motivo: p ? p.t + '. ' + p.d : (caps > 1 ? caps + ' zorras devueltas al infierno.' : '') });
+    ZDM.mostrarImagen(cv, 'certificado-' + tipo + '.png', 'Certificado oficial', 'Mi certificado del Zorradeldemoniómetro 🔥');
   };
   $('bCompartir').onclick = async () => {
     const W = 1080, H = 1500, cv = document.createElement('canvas'); cv.width = W; cv.height = H;

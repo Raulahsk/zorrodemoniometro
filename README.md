@@ -18,11 +18,18 @@ Desde la pantalla de inicio, **🦊 Jugar: Caza a la Zorra** (o `caza.html`). Un
 - Lugar: casa, parque o barrio (cambia el tamaño de la zona y la ventaja).
 - Al final: informe del exorcismo con mapa animado, premios absurdos y revancha.
 - Todo va cifrado con el código de la sala; nadie más ve las posiciones.
-- La app de Android añade Bluetooth (a menos de 3 m la zorra se delata) y volumen + = ¡MARCO!.
+- **Sonar de azufre** para jugar dentro de casa: el móvil de la zorra pita casi en silencio y los de los cazadores lo oyen (las paredes frenan el sonido, así que si se oye, está en esa habitación o en la de al lado). Funciona en iPhone y Android desde la web; pide micrófono.
+- La app de Android añade Bluetooth (caliente/frío hasta unos 15 m, también en interiores) y volumen + = ¡MARCO!. En iPhone no hay Bluetooth para webs.
+- **Ruleta infernal** en la sala: todos los móviles giran a la vez y el infierno elige a la zorra.
+- Al final, **certificado oficial** (y falsísimo) para compartir.
+
+## El Confesionario Infernal
+
+`extras.html`: test de zorrismo con tarjeta para compartir, ruleta con nombres para cuando no hay juego y fábrica de títulos del Arzobispado del Azufre («No válido en el Cielo»).
 
 ## Bromas del mando
 
-El mando también tiene una botonera de bromas para el medidor: llamada entrante del Infierno que no se deja rechazar, avisos falsos, ojos que miran, cámara infernal que «identifica» zorras, agitar o soplar para exorcizar, narrador y modo **sensor real** (el medidor sube cuando el mando se acerca de verdad, por GPS).
+El mando también tiene una botonera de bromas para el medidor: llamada entrante del Infierno que no se deja rechazar, avisos falsos, ojos que miran, radar de «zorra del demonio próxima» que acaba detrás de ti, cámara infernal que «identifica» zorras, agitar o soplar para exorcizar, narrador y modo **sensor real** (el medidor sube cuando el mando se acerca de verdad, por GPS).
 
 ## Pantalla completa
 

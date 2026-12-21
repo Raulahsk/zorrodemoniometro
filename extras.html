@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Confesionario Infernal</title>
+<meta name="description" content="Test de zorrismo, ruleta infernal y certificados oficiales (y falsísimos) del Zorradeldemoniómetro.">
+<meta name="theme-color" content="#12060a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="El Confesionario Infernal">
+<meta property="og:description" content="¿Cuánto de zorra del demonio eres? Confiésate.">
+<meta property="og:image" content="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#12060a;--panel:#1e0a10;--line:#4a1820;--ink:#fff3e8;--dim:#d7b4aa;--fuego:#ff2a2a}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%;overscroll-behavior:none}
+body{margin:0;background:radial-gradient(120% 80% at 50% 100%,#3a0c12 0%,var(--bg) 62%) fixed,var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+h1,h2{font-family:Bungee,Impact,"Arial Black",sans-serif;font-weight:400;margin:0}
+h1{font-size:clamp(24px,8vw,38px);line-height:1.05;color:#ff5a1f;text-shadow:0 0 18px rgba(255,60,30,.6)}
+h2{font-size:19px;color:#ff9500}
+p{margin:0}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:3px}
+a{color:var(--dim)}
+.col{max-width:520px;margin:0 auto;display:grid;gap:16px}
+.centro{text-align:center;justify-items:center}
+.dim{color:var(--dim)}.peq{font-size:14px}
+.zorro{width:min(120px,32vw);filter:drop-shadow(0 0 30px rgba(255,42,42,.55))}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:12px}
+.btn{min-height:58px;padding:0 22px;border:0;border-radius:999px;background:var(--fuego);color:#fff;font-family:Bungee,Impact,sans-serif;font-size:19px;box-shadow:0 0 30px rgba(255,42,42,.45);width:100%}
+.btn:disabled{opacity:.45;box-shadow:none}
+.btn2{min-height:50px;padding:0 18px;border-radius:999px;border:2px solid #ff9500;background:transparent;color:#fff;font-weight:800;font-size:16px;width:100%}
+.btn3{min-height:44px;padding:0 10px;border:0;background:none;color:var(--dim);text-decoration:underline;font-size:15px;display:inline-flex;align-items:center}
+.campo{display:grid;gap:6px}.campo label{font-weight:600}
+input[type=text],select,textarea{width:100%;min-height:50px;border-radius:14px;border:2px solid var(--line);background:#0d0407;color:var(--ink);padding:10px 14px;font-size:17px}
+textarea{min-height:130px;resize:vertical}
+.pestanas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#0d0407;border:2px solid var(--line);border-radius:999px;padding:4px;position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:5}
+.pestanas button{min-height:46px;border:0;border-radius:999px;background:none;color:var(--dim);font-weight:800;font-size:15px}
+.pestanas button[aria-selected=true]{background:var(--fuego);color:#fff}
+.preg{font-size:19px;font-weight:800;line-height:1.3}
+.resps{display:grid;gap:8px}
+.resps button{min-height:54px;border-radius:14px;border:2px solid var(--line);background:#2a0d14;color:#fff;font-weight:600;font-size:16px;text-align:left;padding:10px 14px}
+.resps button:active{background:#4a1820}
+.barra{height:10px;border-radius:99px;background:#0d0407;overflow:hidden}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,#39d353,#ffd400,#ff5a1f,#ff0033);transition:width .3s}
+.pct{font-family:Bungee,Impact,sans-serif;font-size:clamp(64px,24vw,120px);line-height:1;color:#ffd400;text-shadow:0 0 30px #ff5a1f}
+.titRes{font-family:Bungee,Impact,sans-serif;font-size:24px;color:#fff3e8;line-height:1.15}
+.analiza{font-size:20px;font-weight:800;color:#ff9500;min-height:3em;display:grid;place-items:center}
+.ruedaCaja{position:relative;width:min(88vw,420px);margin:0 auto}
+#rueda{width:100%;aspect-ratio:1;display:block}
+.aguja{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:36px solid #fff;filter:drop-shadow(0 3px 6px #000)}
+.ganador{font-family:Bungee,Impact,sans-serif;font-size:clamp(26px,9vw,44px);color:#ffd400;text-align:center;min-height:1.3em;text-shadow:0 0 20px #ff5a1f;overflow-wrap:anywhere}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--fuego)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:12px;font-weight:600;z-index:300;width:max-content;max-width:90vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="zorro" viewBox="0 0 200 190">
+    <path d="M72 64 Q46 40 42 4 Q66 28 88 54 Z" fill="#b3121f"/><path d="M128 64 Q154 40 158 4 Q134 28 112 54 Z" fill="#b3121f"/>
+    <path d="M44 28 L86 70 L36 94 Z" fill="#ff6a13"/><path d="M156 28 L114 70 L164 94 Z" fill="#ff6a13"/>
+    <path d="M28 92 Q100 38 172 92 Q168 134 100 186 Q32 134 28 92 Z" fill="#ff6a13"/>
+    <path d="M56 122 Q100 112 144 122 Q126 152 100 186 Q74 152 56 122 Z" fill="#fff1e6"/>
+    <path d="M52 92 L94 106" stroke="#2a0a0a" stroke-width="7" stroke-linecap="round"/><path d="M148 92 L106 106" stroke="#2a0a0a" stroke-width="7" stroke-linecap="round"/>
+    <path d="M58 104 L92 114 L66 126 Z" fill="#ff1a1a"/><path d="M142 104 L108 114 L134 126 Z" fill="#ff1a1a"/>
+    <path d="M76 150 Q100 168 124 150" stroke="#2a0a0a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="100" cy="176" rx="10" ry="7" fill="#1a0606"/>
+  </symbol>
+</svg>
+
+<main class="col">
+  <header class="col centro">
+    <svg class="zorro" viewBox="0 0 200 190" aria-hidden="true"><use href="#zorro"/></svg>
+    <h1>El Confesionario Infernal</h1>
+    <p class="dim">Aquí se viene a confesar el zorrismo. La penitencia es compartirlo en el grupo.</p>
+  </header>
+
+  <nav class="pestanas" role="tablist" aria-label="Secciones">
+    <button type="button" role="tab" id="tabTest" aria-controls="secTest" aria-selected="true">🦊 Test</button>
+    <button type="button" role="tab" id="tabRuleta" aria-controls="secRuleta" aria-selected="false">🎰 Ruleta</button>
+    <button type="button" role="tab" id="tabCert" aria-controls="secCert" aria-selected="false">📜 Títulos</button>
+  </nav>
+
+  <!-- Test de zorrismo -->
+  <section id="secTest" role="tabpanel" aria-labelledby="tabTest" class="col">
+    <div class="panel" id="testIni">
+      <h2>Test de zorrismo</h2>
+      <p class="dim">10 preguntas, cero validez científica y un resultado inapelable. Responde con sinceridad: el azufre lo detecta todo.</p>
+      <div class="campo">
+        <label for="testNom">¿Quién se confiesa?</label>
+        <input id="testNom" type="text" maxlength="24" autocomplete="nickname" placeholder="Tu nombre (o el de tu amiga, no juzgamos)">
+      </div>
+      <button id="bTest" class="btn" type="button">Empezar la confesión</button>
+    </div>
+    <div class="panel" id="testPreg" hidden aria-live="polite">
+      <p class="dim peq" id="testN">Pregunta 1 de 10</p>
+      <div class="barra"><i id="testBarra" style="width:0"></i></div>
+      <p class="preg" id="testTxt"></p>
+      <div class="resps" id="testResps"></div>
+    </div>
+    <div class="panel centro" id="testAnal" hidden aria-live="polite">
+      <p class="analiza" id="analTxt">Analizando azufre…</p>
+    </div>
+    <div class="panel centro" id="testRes" hidden aria-live="polite">
+      <p class="dim" id="resNom"></p>
+      <p class="pct" id="resPct">0%</p>
+      <p class="titRes" id="resTit"></p>
+      <p class="dim" id="resTxt"></p>
+      <button id="bTestComp" class="btn" type="button">📤 Compartir mi resultado</button>
+      <button id="bTestCert" class="btn2" type="button">📜 Mi certificado oficial</button>
+      <button id="bTestOtra" class="btn3" type="button">Repetir (por si el azufre se equivocó)</button>
+    </div>
+  </section>
+
+  <!-- Ruleta infernal -->
+  <section id="secRuleta" role="tabpanel" aria-labelledby="tabRuleta" class="col" hidden>
+    <div class="panel">
+      <h2>Ruleta infernal</h2>
+      <p class="dim">¿Quién es la zorra del demonio esta noche? Que lo decida el infierno. Para jugar con varios móviles a la vez, usa la ruleta de la <a href="caza.html">Caza a la Zorra</a>.</p>
+      <div class="campo">
+        <label for="rNombres">Candidatas (una por línea)</label>
+        <textarea id="rNombres" placeholder="Paula&#10;Marta&#10;El primo de Jorge&#10;La que no ha venido"></textarea>
+      </div>
+      <label class="check"><input id="rQuitar" type="checkbox"> Quitar de la lista a quien salga (para ir eliminando)</label>
+    </div>
+    <div class="ruedaCaja"><canvas id="rueda" width="840" height="840" aria-label="Ruleta infernal"></canvas><span class="aguja" aria-hidden="true"></span></div>
+    <p class="ganador" id="rGan" aria-live="assertive"></p>
+    <button id="bGirar" class="btn" type="button">🎰 Girar la ruleta</button>
+  </section>
+
+  <!-- Certificados -->
+  <section id="secCert" role="tabpanel" aria-labelledby="tabCert" class="col" hidden>
+    <div class="panel">
+      <h2>Fábrica de títulos oficiales</h2>
+      <p class="dim">Expedidos por el Arzobispado del Azufre. No válidos en el Cielo, ni en Hacienda, ni en ningún sitio.</p>
+      <div class="campo">
+        <label for="cNom">Nombre</label>
+        <input id="cNom" type="text" maxlength="24" placeholder="¿A quién se lo damos?">
+      </div>
+      <div class="campo">
+        <label for="cTipo">Título</label>
+        <select id="cTipo">
+          <option value="zorra">Zorra del demonio (oficial)</option>
+          <option value="exorcista">Exorcista titulado</option>
+          <option value="inexorcizable">Zorra inexorcizable</option>
+          <option value="exorcizada">Zorra exorcizada</option>
+          <option value="limpio">Certificado de pureza (limpio de zorrismo)</option>
+          <option value="asistencia">Asistencia a exorcismo</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="cMot">Motivo (opcional)</label>
+        <input id="cMot" type="text" maxlength="90" placeholder="Por llegar tarde siempre con cara de no haber roto un plato">
+      </div>
+      <button id="bCert" class="btn" type="button">📜 Expedir el título</button>
+    </div>
+  </section>
+
+  <footer class="col centro">
+    <a class="btn3" href="caza.html">🦊 Jugar a la Caza a la Zorra</a>
+    <a class="btn3" href="./">← Volver al Zorradeldemoniómetro</a>
+  </footer>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<script src="sonidos.js"></script>
+<script src="sensores.js"></script>
+<script src="diplomas.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  const audio = ZDM.audio, voz = ZDM.voz;
+  const fx = () => audio.fx;
+  let toastT = 0;
+  function toast(t, ms) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms || 3200); }
+  const vibrar = p => { try { if (ZDM.vibrar) ZDM.vibrar(p, null); else if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+  const guardar = (k, v) => { try { localStorage.setItem('zdm-extras-' + k, v); } catch (e) {} };
+  const leer = k => { try { return localStorage.getItem('zdm-extras-' + k) || ''; } catch (e) { return ''; } };
+  try { ZDM.pantallaCompleta(); } catch (e) {}
+
+  /* Pestañas */
+  const TABS = ['Test', 'Ruleta', 'Cert'];
+  function tab(n) {
+    TABS.forEach(t => { $('tab' + t).setAttribute('aria-selected', String(t === n)); $('sec' + t).hidden = t !== n; });
+    if (n === 'Ruleta') pintarRueda();
+  }
+  TABS.forEach(t => { $('tab' + t).onclick = () => tab(t); });
+
+  /* ---------- Test de zorrismo ---------- */
+  const PREGS = [
+    ['Te escriben «¿estás despierta?» a las 3 de la mañana. Tú:', ['Duermo como un ángel 😇', 'Lo veo y lo dejo en visto', 'Respondo «depende»', 'Ya estaba en la puerta']],
+    ['¿Cuántos «ya voy» has dicho hoy sin haber salido de casa?', ['Ninguno, soy puntual', 'Uno, por educación', 'Tres o cuatro', 'Sigo en la ducha']],
+    ['Alguien deja un trozo de tarta en la nevera con su nombre:', ['Lo respeto', 'Miro, pero no toco', 'Me como una esquinita', 'Me la como y escribo «gracias»']],
+    ['En el grupo de WhatsApp tú eres:', ['La que pone «jajaja» a todo', 'La que manda memes', 'La que hace capturas de todo', 'La que ha creado el grupo paralelo']],
+    ['¿Qué haces cuando ves a tu ex por la calle?', ['Saludo con madurez', 'Hago como que hablo por teléfono', 'Me pongo mi mejor cara de éxito', 'Le sigo dos manzanas, por ciencia']],
+    ['Tu olor natural es:', ['Suavizante de flores', 'Colonia de bebé', 'Un poquito de humo', 'Azufre con notas de caos']],
+    ['Te pillan cotilleando el móvil de otra persona:', ['Jamás haría eso', 'Solo miraba la hora', '«Te ha llegado un mensaje, eh»', 'Ya había hecho capturas']],
+    ['Plan perfecto de un sábado:', ['Peli y mantita', 'Cañas tranquilas', 'Fiesta hasta las 6', 'Ritual a la luz de la luna']],
+    ['¿Cuántas veces has dicho «yo no bebo más»?', ['Lo dije una vez y lo cumplí', 'Alguna que otra', 'Cada fin de semana', 'Lo digo con la copa en la mano']],
+    ['Si te miras al espejo, ¿qué ves?', ['Una buena persona', 'Ojeras', 'Un peligro público', 'Dos cuernitos muy monos']]
+  ];
+  const RESULTADOS = [
+    [0, 'Ángel con alas de serie', 'Limpia de zorrismo. Sospechosamente limpia. Seguro que escondes algo.'],
+    [15, 'Zorrita en prácticas', 'Apuntas maneras, pero aún te falta calle. Y azufre.'],
+    [35, 'Zorra de fin de semana', 'Entre semana, un sol. Los viernes a partir de las 23:00, otra historia.'],
+    [55, 'Zorra del demonio certificada', 'El medidor ha pitado tres veces y el perro del vecino ha empezado a aullar.'],
+    [75, 'Zorra del demonio nivel jefa final', 'Tienes un sitio reservado en el infierno. Con vistas.'],
+    [92, 'Satanás te pide consejo', 'No eres una zorra del demonio: eres LA zorra del demonio. El infierno te debe dinero.']
+  ];
+  const ANALIZA = ['Analizando azufre…', 'Consultando al Arzobispado…', 'Midiendo cuernos…', 'Comparando con la base de datos del infierno…', 'Calculando nivel de peligro…'];
+  let respuestas = [], nombreTest = '';
+  $('testNom').value = leer('nombre');
+  $('bTest').onclick = () => {
+    audio.desbloquear(); voz.cebar && voz.cebar('Confiésate');
+    nombreTest = $('testNom').value.trim().slice(0, 24) || 'Alguien sin nombre';
+    guardar('nombre', nombreTest);
+    respuestas = [];
+    $('testIni').hidden = true; $('testRes').hidden = true; $('testPreg').hidden = false;
+    pregunta();
+  };
+  function pregunta() {
+    const i = respuestas.length, [txt, ops] = PREGS[i];
+    $('testN').textContent = 'Pregunta ' + (i + 1) + ' de ' + PREGS.length;
+    $('testBarra').style.width = (i / PREGS.length * 100) + '%';
+    $('testTxt').textContent = txt;
+    $('testResps').replaceChildren(...ops.map((o, k) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+      b.onclick = () => { respuestas.push(k); const f = fx(); if (f) f.blip(380 + k * 160, 0.08); vibrar(25); if (respuestas.length < PREGS.length) pregunta(); else analizar(); };
+      return b;
+    }));
+  }
+  function resultado() {
+    const suma = respuestas.reduce((a, b) => a + b, 0);
+    // un pellizco de caos: el azufre nunca da lo mismo dos veces
+    let pct = Math.round(suma / (PREGS.length * 3) * 100 + (Math.random() * 10 - 5));
+    pct = Math.max(1, Math.min(100, pct));
+    const r = RESULTADOS.filter(x => pct >= x[0]).pop();
+    return { pct, titulo: r[1], texto: r[2] };
+  }
+  let ultimoRes = null;
+  function analizar() {
+    $('testPreg').hidden = true; $('testAnal').hidden = false;
+    const f = fx(); let i = 0;
+    const paso = () => {
+      if (i < 4) { $('analTxt').textContent = rnd(ANALIZA); if (f) f.blip(600 + i * 200, 0.1); i++; setTimeout(paso, 650); return; }
+      ultimoRes = resultado();
+      $('testAnal').hidden = true; $('testRes').hidden = false;
+      $('resNom').textContent = nombreTest + ' es…';
+      $('resTit').textContent = ultimoRes.titulo; $('resTxt').textContent = ultimoRes.texto;
+      contar(ultimoRes.pct);
+    };
+    paso();
+  }
+  function contar(fin) {
+    const t0 = performance.now(), f = fx();
+    const anim = t => {
+      const k = Math.min(1, (t - t0) / 1600), v = Math.round(fin * (1 - Math.pow(1 - k, 3)));
+      $('resPct').textContent = v + '%';
+      if (k < 1) requestAnimationFrame(anim);
+      else {
+        if (f) { if (fin >= 55) { f.risa(); } else f.campana(1); }
+        vibrar(fin >= 55 ? [200, 80, 200, 80, 400] : 120);
+        voz.decir(nombreTest + ' es ' + fin + ' por ciento zorra del demonio. ' + ultimoRes.titulo + '.', { cortar: true });
+      }
+    };
+    requestAnimationFrame(anim);
+  }
+  $('bTestComp').onclick = async () => {
+    if (!ultimoRes) return;
+    const cv = await ZDM.tarjetaTest({ nombre: nombreTest, pct: ultimoRes.pct, titulo: ultimoRes.titulo, texto: ultimoRes.texto });
+    ZDM.mostrarImagen(cv, 'test-zorrismo.png', 'Test de zorrismo', nombreTest + ' es ' + ultimoRes.pct + ' % zorra del demonio 🦊🔥 ¿Y tú?');
+  };
+  $('bTestCert').onclick = async () => {
+    if (!ultimoRes) return;
+    const tipo = ultimoRes.pct < 15 ? 'limpio' : 'zorra';
+    const cv = await ZDM.diploma({ tipo, nombre: nombreTest, motivo: 'Test de zorrismo: ' + ultimoRes.pct + ' %. ' + ultimoRes.titulo + '.' });
+    ZDM.mostrarImagen(cv, 'certificado-' + tipo + '.png', 'Certificado oficial', 'Ya es oficial 📜🔥');
+  };
+  $('bTestOtra').onclick = () => { $('testRes').hidden = true; $('testIni').hidden = false; };
+
+  /* ---------- Ruleta infernal ---------- */
+  const COLORES = ['#b3121f', '#ff6a13', '#5a0a14', '#ff9500', '#7a1fd1', '#ff2a2a', '#3a0c12', '#d94a00'];
+  const cv = $('rueda'), x = cv.getContext('2d');
+  let angulo = 0, girando = false;
+  $('rNombres').value = leer('ruleta');
+  $('rNombres').addEventListener('input', () => { guardar('ruleta', $('rNombres').value); if (!girando) pintarRueda(); });
+  const nombres = () => $('rNombres').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 24);
+  function pintarRueda() {
+    const ns = nombres(), W = cv.width, R = W / 2 - 12, c = W / 2;
+    x.clearRect(0, 0, W, W);
+    x.save(); x.translate(c, c);
+    if (!ns.length) {
+      x.fillStyle = '#1e0a10'; x.beginPath(); x.arc(0, 0, R, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#d7b4aa'; x.font = '600 38px Rubik, sans-serif'; x.textAlign = 'center'; x.fillText('Escribe nombres arriba', 0, 12);
+      x.restore(); return;
+    }
+    const seg = Math.PI * 2 / ns.length;
+    ns.forEach((n, i) => {
+      x.fillStyle = COLORES[i % COLORES.length];
+      if (ns.length % COLORES.length === 1 && i === ns.length - 1) x.fillStyle = COLORES[3];
+      x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, angulo + i * seg, angulo + (i + 1) * seg); x.closePath(); x.fill();
+      x.strokeStyle = '#12060a'; x.lineWidth = 4; x.stroke();
+      x.save(); x.rotate(angulo + (i + 0.5) * seg);
+      x.fillStyle = '#fff'; x.textAlign = 'right'; x.textBaseline = 'middle';
+      let tam = Math.min(46, 360 / Math.max(4, ns.length) + 18); x.font = '800 ' + tam + 'px Rubik, sans-serif';
+      const t = n.length > 16 ? n.slice(0, 15) + '…' : n;
+      while (x.measureText(t).width > R - 110 && tam > 16) { tam -= 2; x.font = '800 ' + tam + 'px Rubik, sans-serif'; }
+      x.fillText(t, R - 24, 0); x.restore();
+    });
+    x.fillStyle = '#12060a'; x.beginPath(); x.arc(0, 0, 70, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#ffd400'; x.lineWidth = 6; x.stroke();
+    x.font = '70px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('😈', 0, 4);
+    x.restore();
+    x.strokeStyle = '#ffd400'; x.lineWidth = 10; x.beginPath(); x.arc(c, c, R + 4, 0, Math.PI * 2); x.stroke();
+  }
+  $('bGirar').onclick = () => {
+    if (girando) return;
+    const ns = nombres();
+    if (ns.length < 2) { toast('Pon al menos dos nombres. Una ruleta con una persona es un espejo.'); return; }
+    audio.desbloquear();
+    girando = true; $('bGirar').disabled = true; $('rGan').textContent = '';
+    const seg = Math.PI * 2 / ns.length, gana = Math.floor(Math.random() * ns.length);
+    // la aguja está arriba (−90°): el centro del sector ganador tiene que acabar ahí
+    const destinoMod = (-Math.PI / 2 - (gana + 0.2 + Math.random() * 0.6) * seg) % (Math.PI * 2);
+    const ini = angulo, vueltas = 6 + Math.floor(Math.random() * 3);
+    let fin = destinoMod; while (fin < ini + vueltas * Math.PI * 2) fin += Math.PI * 2;
+    const dur = 5200, t0 = performance.now(), f = fx();
+    let ultSeg = -1;
+    voz.decir('Que el infierno decida.', { cortar: true });
+    const anim = t => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+      angulo = ini + (fin - ini) * e;
+      pintarRueda();
+      const s = Math.floor(((-Math.PI / 2 - angulo) % (Math.PI * 2) + Math.PI * 4) % (Math.PI * 2) / seg);
+      if (s !== ultSeg) { ultSeg = s; if (f) f.blip(900, 0.03); }
+      if (k < 1) { requestAnimationFrame(anim); return; }
+      angulo %= Math.PI * 2;
+      girando = false; $('bGirar').disabled = false;
+      const nom = ns[gana];
+      $('rGan').textContent = '🔥 ' + nom + ' 🔥';
+      if (f) { f.campana(3); setTimeout(() => f.risa(), 600); }
+      vibrar([200, 80, 200, 80, 500]);
+      voz.decir('El Infierno ha hablado. ' + nom + ' es la zorra del demonio.');
+      if ($('rQuitar').checked) setTimeout(() => {
+        const lista = $('rNombres').value.split('\n'); const i = lista.findIndex(l => l.trim() === nom);
+        if (i >= 0) { lista.splice(i, 1); $('rNombres').value = lista.join('\n'); guardar('ruleta', $('rNombres').value); pintarRueda(); }
+      }, 2500);
+    };
+    requestAnimationFrame(anim);
+  };
+
+  /* ---------- Certificados ---------- */
+  $('cNom').value = leer('nombre');
+  $('bCert').onclick = async () => {
+    const nom = $('cNom').value.trim();
+    if (!nom) { toast('El Arzobispado no expide títulos a fantasmas. Pon un nombre.'); $('cNom').focus(); return; }
+    audio.desbloquear();
+    const tipo = $('cTipo').value;
+    const cv2 = await ZDM.diploma({ tipo, nombre: nom, motivo: $('cMot').value.trim() });
+    const f = fx(); if (f) f.campana(1);
+    ZDM.mostrarImagen(cv2, 'certificado-' + tipo + '.png', 'Certificado oficial', 'Título oficial del Arzobispado del Azufre 📜🔥');
+  };
+
+  if (location.hash === '#ruleta') tab('Ruleta'); else if (location.hash === '#titulos') tab('Cert');
+  if (document.fonts) document.fonts.ready.then(pintarRueda);
+  pintarRueda();
+})();
+</script>
+</body>
+</html>
