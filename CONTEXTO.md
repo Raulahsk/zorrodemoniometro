@@ -43,7 +43,7 @@ En git se usa el correo noreply de GitHub; no poner datos personales en ningún 
 - `jsqr.js` (+ `LICENSE-jsqr.txt`, Apache-2.0): lector de QR cuando no hay BarcodeDetector.
 - `qrcode.js`: qrcode-generator (MIT) incluido en el repo.
 - `sw.js`: service worker «primero la caché y se actualiza de fondo».
-  - **Subir `const V = 'zdm-vN'` en cada despliegue.** Ahora mismo es `zdm-v7`.
+  - **Subir `const V = 'zdm-vN'` en cada despliegue.** Ahora mismo es `zdm-v8`.
   - Los archivos nuevos se añaden a `BASE`.
 - `manifest.webmanifest`: PWA a pantalla completa, en vertical.
 - Iconos: `icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`.
