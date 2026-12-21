@@ -171,8 +171,7 @@ No probado en móviles reales: teclas de volumen en la app, botones de auricular
    - Hace falta **permiso explícito** del usuario antes de crear los secretos.
 
 ## 8. Decisiones abiertas
-- **¿Ruta en la raíz `rappul.boo/zorrademoniometro` en vez del subdominio?** El usuario pidió «rappul.boo/zorrademoniometro o similar»; se hizo el subdominio porque la raíz no tiene DNS y ocuparla con esta app condicionaría el dominio entero (y el token de wrangler no puede editar DNS). Si lo quiere: dominio propio `rappul.boo` en el Worker sirviendo la app bajo `/zorrademoniometro/` (las rutas de la app son relativas, funciona) y redirigiendo `/` → preguntar antes.
-- ¿Apuntar la app Android a rappul.boo en vez de github.io? (`MainActivity.java`, se recompila sola al hacer push).
+- **Decidido (21-12-2026): la web se queda en el subdominio https://zorrademoniometro.rappul.boo/ y nada más.** La broma va totalmente aparte de rappul.boo: no usar la raíz, no enlazar ni mencionar el resto del dominio y no meter nada de esto en otros proyectos del dominio. La app Android sigue cargando github.io.
 - **¿Renombrar también la URL y el repositorio a `zorradeldemoniometro`?** No se ha hecho. GitHub Pages **no redirige** al renombrar, así que dejarían de funcionar:
   - los QR y enlaces ya compartidos;
   - las apps instaladas en la pantalla de inicio;
