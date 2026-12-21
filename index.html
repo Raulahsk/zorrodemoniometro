@@ -151,6 +151,58 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
 .ayuda li{margin-bottom:4px}
 .ayuda p{color:var(--dim);margin:0 0 12px}
 
+/* ---------- juego y bromas ---------- */
+.jugar{display:inline-flex;align-items:center;text-decoration:none;border-color:#ff5a1f;background:rgba(255,90,31,.12)}
+.bromas h2{margin:0;font-size:18px;color:#ff9500}
+.bromas h3{margin:14px 0 8px;font-size:15px;color:var(--dim)}
+.bromas .tip{margin:6px 0 0;color:var(--dim)}
+.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bgrid button,.narr button{min-height:56px;border-radius:14px;border:2px solid transparent;background:#3a1219;color:#fff;font-weight:700;font-size:16px;padding:6px 8px}
+.bgrid button:active,.narr button:active{transform:scale(.97)}
+.bgrid button[aria-pressed=true]{border-color:#ffd400;background:#5a4200}
+.bgrid .parar{grid-column:1/-1;background:#1f7a3a}
+.narr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:10px}
+.narr input{min-height:56px;border-radius:14px;border:2px solid var(--line);background:#0a0305;color:#fff;font:inherit;padding:0 12px}
+.capa{position:fixed;inset:0;z-index:150;touch-action:none}
+.capaOscura{display:grid;place-items:center;background:rgba(0,0,0,.55);padding:20px}
+#llamada{display:flex;flex-direction:column;justify-content:space-between;padding:calc(60px + env(safe-area-inset-top)) 24px calc(50px + env(safe-area-inset-bottom));background:linear-gradient(#3b2a33,#120a0e 70%);color:#fff;text-align:center}
+#llamada[hidden],#aviso[hidden],#ojos[hidden],#camara[hidden],#cebo[hidden]{display:none}
+.llFoto{width:120px;height:120px;border-radius:50%;background:#2a1016;padding:14px;margin:0 auto 18px;display:block}
+.llNombre{font-size:34px;font-weight:600}
+.llSub{color:#cbb;margin-top:6px}
+.llBotones{display:flex;justify-content:space-around;position:relative}
+.llBotones button{display:grid;justify-items:center;gap:10px;background:none;border:0;color:#fff;font-size:15px;transition:transform .25s}
+.llBotones i{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:34px}
+#llNo i{background:#ff3b30;transform:rotate(135deg)}
+#llSi i{background:#34c759;animation:latido 1s infinite}
+.avCaja{width:min(320px,88vw);background:rgba(242,242,247,.98);color:#111;border-radius:16px;text-align:center;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.avIcono{font-size:36px;margin-top:16px}
+.avCaja strong{display:block;padding:6px 16px 2px;font-size:17px}
+.avCaja p{margin:0;padding:0 16px 14px;font-size:14px;color:#333}
+.avCaja button{display:block;width:100%;min-height:46px;border:0;border-top:1px solid #c8c8cc;background:none;color:#0a60ff;font-size:17px}
+#noti{position:fixed;z-index:160;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;max-width:420px;margin:0 auto;background:rgba(245,245,247,.97);color:#111;border-radius:18px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:grid;grid-template-columns:1fr auto;gap:2px 8px;animation:baja .35s ease-out}
+#noti b{grid-column:1}#noti small{grid-column:2;grid-row:1;color:#777}#noti span{grid-column:1/-1}
+@keyframes baja{from{transform:translateY(-130%)}}
+#ojos{background:#000;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;color:#fff}
+#ojos b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(28px,9vw,54px);line-height:1.05;color:#ff1f3d;text-shadow:0 0 20px #ff0033}
+#ojos small{color:#aaa;font-size:16px}
+.ojosPar{display:flex;gap:40px}
+.ojosPar i{width:70px;height:34px;background:#ff1a1a;border-radius:70% 10%;box-shadow:0 0 30px #ff0000;animation:parpadeo 2.6s infinite}
+.ojosPar i+i{border-radius:10% 70%}
+@keyframes parpadeo{0%,90%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+#camara{background:#000}
+#camVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camHud{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,rgba(255,0,40,.07) 3px 4px)}
+.camBarrido{position:absolute;left:0;right:0;height:30%;background:linear-gradient(transparent,rgba(255,40,40,.35));animation:barre 2.4s linear infinite}
+@keyframes barre{from{top:-30%}to{top:100%}}
+.camMira{position:absolute;left:50%;top:45%;width:56vmin;height:56vmin;transform:translate(-50%,-50%);border:2px dashed rgba(255,255,255,.6);border-radius:50%}
+#camTxt{position:absolute;top:calc(14px + env(safe-area-inset-top));left:0;right:0;text-align:center;margin:0;font-family:Bungee,Impact,sans-serif;color:#ff3b3b;text-shadow:0 0 10px #000;animation:latido 1.2s infinite}
+#camCaja{position:absolute;left:50%;top:45%;width:52vmin;height:62vmin;transform:translate(-50%,-50%);border:4px solid #ff0033;box-shadow:0 0 30px #ff0033,inset 0 0 30px rgba(255,0,51,.4);animation:aparece .2s ease-out}
+#camCaja b{position:absolute;left:-4px;top:-34px;background:#ff0033;color:#fff;padding:4px 8px;font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:15px;white-space:nowrap}
+.camBotones{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:16px}
+.camBotones button{min-height:56px;min-width:56px;padding:0 20px;border-radius:999px;border:2px solid #fff;background:rgba(0,0,0,.5);color:#fff;font-size:18px;font-weight:700}
+#chip{position:fixed;z-index:70;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);border:1px solid var(--line);color:#fff;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none}
+
 @media (prefers-reduced-motion:reduce){
   #activar,.alerta,.alertaTxt,.alertaTxt svg,.pop,.sistema{animation:none}
   .alerta{background:#b0001f}
@@ -186,15 +238,16 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
   <div class="caja">
     <svg class="zorroGrande" viewBox="0 0 200 190" aria-hidden="true"><use href="#zorro"/></svg>
     <h1>Zorradeldemoniómetro</h1>
-    <p>Detector portátil de zorras del demonio. Calibrado en el infierno, homologado por nadie.</p>
+    <p id="lema">Detector portátil de zorras del demonio. Calibrado en el infierno, homologado por nadie.</p>
     <button id="activar" type="button">Activar sensor</button>
     <label class="check"><input id="sonido" type="checkbox" checked> Con sonido y vibración</label>
+    <a id="jugar" class="btn2 jugar" href="caza.html">🦊 Jugar: Caza a la Zorra</a>
 
     <section class="tarjeta" aria-labelledby="tMando">
       <h2 id="tMando">Mando a distancia</h2>
       <div id="qr"></div>
       <p>Escanea este código con la cámara de otro móvil y ese móvil será el mando.</p>
-      <button id="compartir" class="btn2" type="button">Enviar el enlace del mando</button>
+      <button id="compartir" data-nofs class="btn2" type="button">Enviar el enlace del mando</button>
       <button id="cambiar" class="btn3" type="button">Cambiar de código</button>
     </section>
 
@@ -250,7 +303,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
       </div>
       <dl class="lecturas">
         <div><dt>Distancia</dt><dd id="lDist">200 m</dd></div>
-        <div><dt>Señal infernal</dt><dd id="lHz">0 Hz</dd></div>
+        <div><dt id="lHzT">Señal infernal</dt><dd id="lHz">0 Hz</dd></div>
         <div><dt>Azufre</dt><dd id="lAzufre">0 %</dd></div>
         <div><dt>Zorras en radio</dt><dd id="lZorras">0</dd></div>
       </dl>
@@ -272,7 +325,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
     <div class="sistema" role="alertdialog" aria-labelledby="sisTit">
       <div class="sisCab"><i></i>Alertas de emergencia · ahora</div>
       <strong id="sisTit">Alerta extrema: zorra del demonio</strong>
-      <p>Zorra del demonio detectada a 0 metros de tu posición. Busca refugio inmediatamente y no hagas contacto visual.</p>
+      <p id="sisTxt">Zorra del demonio detectada a 0 metros de tu posición. Busca refugio inmediatamente y no hagas contacto visual.</p>
       <small id="alertaMsg">EVACUAD LA ZONA</small>
       <button type="button" id="sisOk">Aceptar</button>
     </div>
@@ -322,6 +375,49 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
         <p class="tip">Desliza: el medidor lo sigue en directo.</p>
       </section>
       <p class="tip">Modo discreto: la pantalla se queda negra, como apagada. Desliza el dedo hacia arriba o hacia abajo en cualquier sitio para subir o bajar. Mantén el dedo 1 segundo = alerta. Doble toque = calma. Para salir, mantén dos dedos 1 segundo (o el botón atrás).</p>
+
+      <section class="panel bromas" style="margin-top:16px" aria-labelledby="tBromas">
+        <h2 id="tBromas">😈 Bromas infernales</h2>
+        <p class="tip">Se disparan en el móvil del medidor (tiene que estar con «Activar sensor» pulsado).</p>
+        <h3>Sustos</h3>
+        <div class="bgrid">
+          <button type="button" data-broma="llamada">📞 Llamada de la zorra</button>
+          <button type="button" data-broma="colgar">📵 Colgar</button>
+          <button type="button" data-broma="ubicacion">📍 Pide tu ubicación</button>
+          <button type="button" data-broma="bateria">🔋 Batería poseída</button>
+          <button type="button" data-broma="mensaje">💬 Mensaje de la zorra</button>
+          <button type="button" data-broma="ojos">👁️ No hagas contacto visual</button>
+        </div>
+        <h3>Botonera del averno</h3>
+        <div class="bgrid">
+          <button type="button" data-son="aullido">🐺 Aullido</button>
+          <button type="button" data-son="risa">😈 Risa</button>
+          <button type="button" data-son="campana">🔔 Campana</button>
+          <button type="button" data-son="ding">📩 Ding</button>
+          <button type="button" data-son="cantico">⛪ Cántico</button>
+          <button type="button" data-son="polo">📣 ¡POLO!</button>
+        </div>
+        <h3>Narrador</h3>
+        <div class="narr">
+          <input id="nTxt" type="text" maxlength="160" placeholder="Nivel de zorra: crítico. Evacuen la zona." aria-label="Frase para el narrador">
+          <button type="button" id="nDecir">🗣️ Decir</button>
+        </div>
+        <div class="bgrid">
+          <button type="button" id="nAzar">🎲 Frase al azar</button>
+          <button type="button" data-modo="narrador" aria-pressed="false">🎙️ Narrador automático</button>
+        </div>
+        <h3>Sensores del medidor</h3>
+        <p class="tip">La primera vez, el medidor enseña «Calibrando el sensor de azufre: toca la pantalla»: con ese toque da el permiso sin sospechar nada.</p>
+        <div class="bgrid">
+          <button type="button" data-modo="camara" aria-pressed="false">📷 Cámara infernal</button>
+          <button type="button" data-broma="identificar">🎯 ¡Zorra identificada!</button>
+          <button type="button" data-modo="agitar" aria-pressed="false">🫨 Exorcismo agitando</button>
+          <button type="button" data-modo="soplar" aria-pressed="false">💨 Soplido antizorra</button>
+          <button type="button" id="bGps" aria-pressed="false">📡 Este móvil es la zorra (GPS)</button>
+          <button type="button" data-broma="parar" class="parar">✋ Parar todas las bromas</button>
+        </div>
+        <p id="gpsInfo" class="tip" hidden></p>
+      </section>
     </div>
 
     <section class="panel ayuda">
@@ -337,9 +433,56 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
 </main>
 
 <div id="discreto" aria-hidden="true"><div id="dNum">0</div></div>
+
+<!-- Bromas que aparecen en el medidor -->
+<div id="llamada" class="capa" hidden>
+  <div class="llTop">
+    <svg class="llFoto" viewBox="0 0 200 190" aria-hidden="true"><use href="#zorro"/></svg>
+    <div class="llNombre">Zorra del Demonio</div>
+    <div class="llSub" id="llSub">móvil · Infierno, planta −9</div>
+  </div>
+  <div class="llBotones">
+    <button type="button" id="llNo"><i>✆</i>Rechazar</button>
+    <button type="button" id="llSi"><i>✆</i>Aceptar</button>
+  </div>
+</div>
+<div id="aviso" class="capa capaOscura" hidden>
+  <div class="avCaja" role="alertdialog" aria-labelledby="avTit">
+    <div class="avIcono" id="avIcono">📍</div>
+    <strong id="avTit"></strong>
+    <p id="avTxt"></p>
+    <div id="avBotones"></div>
+  </div>
+</div>
+<div id="noti" hidden><b id="notiDe">Zorra del Demonio</b><span id="notiTxt"></span><small>ahora</small></div>
+<div id="ojos" class="capa" hidden>
+  <div class="ojosPar"><i></i><i></i></div>
+  <b>NO HAGAS<br>CONTACTO VISUAL</b>
+  <small id="ojosSub">Ella sí te está mirando.</small>
+</div>
+<div id="camara" class="capa" hidden>
+  <video id="camVideo" playsinline muted autoplay></video>
+  <div class="camHud"><i class="camBarrido"></i><span class="camMira"></span>
+    <p id="camTxt">ESCANEANDO AZUFRE…</p>
+    <div id="camCaja" hidden><b>ZORRA IDENTIFICADA 98 %</b></div>
+  </div>
+  <div class="camBotones"><button type="button" id="camFoto" data-nofs>📸 Captura</button><button type="button" id="camCerrar">✕</button></div>
+</div>
+<div id="cebo" class="capa capaOscura" hidden>
+  <div class="avCaja">
+    <div class="avIcono">🧪</div>
+    <strong>Calibrando el sensor de azufre</strong>
+    <p id="ceboTxt">Para medir con precisión, toca el botón y no sueltes el móvil.</p>
+    <div><button type="button" id="ceboOk">Calibrar ahora</button></div>
+  </div>
+</div>
+<div id="chip" hidden></div>
 <div id="toast" role="status" hidden></div>
 
 <script src="qrcode.js"></script>
+<script src="red.js"></script>
+<script src="sonidos.js"></script>
+<script src="sensores.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -354,7 +497,42 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
   const MSGS = ['EVACUAD LA ZONA', 'NO ESTÁIS A SALVO', 'ACTIVANDO PROTOCOLO ANTIZORRA', 'ZORRA DEL DEMONIO A 0 METROS',
     'NIVEL DE AZUFRE CRÍTICO', 'QUE ALGUIEN LLAME A UN CURA', 'ESTO NO ES UN SIMULACRO', 'SEÑAL INFERNAL: 666 Hz',
     'CORRED, INSENSATOS', 'CONTACTO VISUAL DETECTADO', 'SISTEMA DESBORDADO', 'REZAD LO QUE SEPÁIS', 'ZORRA EN MODO CAZA',
-    'NO MIRÉIS ATRÁS', 'DEMASIADO TARDE'];
+    'NO MIRÉIS ATRÁS', 'DEMASIADO TARDE', 'ZORRA DEL DEMONIO PRÓXIMA', 'NO HAGAS CONTACTO VISUAL', 'NI DE REOJO',
+    'MEDIDOR DE AZUFRE REVENTADO', 'AZUFRE: 666 PARTES POR MILLÓN', 'HUELE A HUEVO PODRIDO NIVEL DIOS', 'EL CURA NO COGE EL TELÉFONO',
+    'ESTÁ DETRÁS DE TI', 'NO, MÁS A LA IZQUIERDA', 'AGUA BENDITA AGOTADA', 'SE HA VISTO UNA COLA PELIRROJA', 'EXORCISMO EXPRÉS EN CAMINO',
+    'MANTÉN LA CALMA Y HUYE', 'NO ES PARANOIA SI DE VERDAD TE PERSIGUEN', 'ZORRA-NADO DE CATEGORÍA 5', 'ESTO HUELE A AZUFRE Y A PROBLEMAS',
+    'MÁS ZORRA QUE NUNCA', 'NO LE DES LIKE', 'NO LE CONTESTES AL WHATSAPP', 'ACABA DE PONERSE EN LÍNEA', 'TE HA VISTO EN STORIES',
+    'ZORRAS DETECTADAS: DEMASIADAS', 'ZONA ZORRA-ZERO… YA NO', 'SE RECOMIENDA HACERSE EL MUERTO', 'AJO, CRUZ Y A CORRER',
+    'EL AZUFRE NO SE VA NI CON LEJÍA', 'TU HORÓSCOPO HOY: ZORRA', 'ACTIVANDO MODO PÁNICO', 'ES UNA ZORRA, NO UN GATO'];
+  const POP_TIT = ['⚠ ALERTA', '⚠ AZUFRE', '☠ PELIGRO', '🦊 ZORRA', '⛪ EXORCISMO', '👁 NO MIRAR', '🔥 INFIERNO', '📡 ANTENA'];
+  const POP_BTN = ['ACEPTAR', 'VALE', 'SOCORRO', 'ME RINDO', 'NO MIRO', 'REZAR', 'HUIR', 'MAMÁ'];
+  const SISTEMA = [
+    ['Alerta extrema: zorra del demonio', 'Zorra del demonio detectada a 0 metros de tu posición. Busca refugio inmediatamente y no hagas contacto visual.'],
+    ['Aviso de Protección Civil Infernal', 'Zorra del demonio próxima. Niveles de azufre incompatibles con la vida social. Cierra puertas y ventanas.'],
+    ['Alerta por olor a azufre', 'El medidor de azufre ha superado el umbral de «esto ya no es un huevo podrido». Evacúa con dignidad, si puedes.'],
+    ['Alerta extrema: contacto visual', 'Se ha detectado contacto visual con una zorra del demonio. Parpadea tres veces y finge que miras el móvil.'],
+    ['Aviso del Arzobispado', 'Todos los curas de la zona están ocupados. Tu exorcismo está en la posición 666 de la cola.']
+  ];
+  const LEMAS = ['Detector portátil de zorras del demonio. Calibrado en el infierno, homologado por nadie.',
+    'Detector portátil de zorras del demonio. Con medidor de azufre de serie.',
+    'Detector portátil de zorras del demonio. Si pita, no hagas contacto visual.',
+    'Detector portátil de zorras del demonio. Aprobado por cero curas.',
+    'Detector portátil de zorras del demonio. Ahora con un 66,6 % más de azufre.',
+    'Detector portátil de zorras del demonio. Porque la zorra del demonio está más próxima de lo que crees.'];
+  // Más subtítulos por banda: van rotando mientras el nivel se queda en la misma zona.
+  const SUBS = [
+    ['Ni rastro de zorras. Disfrutad mientras dure.', 'Todo tranquilo. Demasiado tranquilo.', 'Medidor de azufre: el de un huevo duro. Normal.',
+      'Las zorras están de vacaciones en Benidorm.', 'Puedes mirar a los ojos a quien quieras. De momento.', 'Antena satánica en reposo. Ronca un poco.'],
+    ['Leve olor a azufre en el ambiente.', '¿Alguien ha pedido huevos podridos?', 'El medidor de azufre se ha despertado de la siesta.',
+      'Algo se mueve entre los arbustos. O es un gato. Ojalá un gato.', 'Consejo del día: no hagas contacto visual con desconocidas.', 'Tufillo infernal a unos 200 metros.'],
+    ['Hay una zorra del demonio en el radio de acción.', 'Zorra del demonio próxima. Mantened la calma (no).', 'Medidor de azufre subiendo como la luz en enero.',
+      'Confirmado: no era un gato.', 'Evita el contacto visual y camina con naturalidad. Más natural. MÁS.', 'Se detecta pelo rojizo y risa malévola.'],
+    ['Se acerca. No hagáis contacto visual.', 'NO HAGAS CONTACTO VISUAL. Repito: NO.', 'El azufre ya se te ha pegado a la ropa.',
+      'Si oyes risas, no son tus amigos.', 'Rezad. Si no sabéis, improvisad.', 'Zorra del demonio próxima: ajo en mano.'],
+    ['Está aquí al lado. Que alguien llame a un cura.', 'Zorra del demonio próxima: menos de 10 metros.', 'Medidor de azufre al rojo vivo.',
+      'Ni la mires. Ni de reojo. NI DE REOJO.', 'Huele tanto a azufre que lloran los ojos.', 'El cura no contesta. Estáis solos.'],
+    ['Contacto inminente. Corred.', 'Ya es tarde para el agua bendita.', 'Medidor de azufre: reventado.', 'Te ha visto. Tú no la mires.', 'Fin de la partida para tu dignidad.']
+  ];
   const bandaIdx = v => { let i = 0; BANDAS.forEach((b, k) => { if (v >= b.min) i = k; }); return i; };
   const clamp = v => Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -362,6 +540,16 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
   const root = document.documentElement;
 
   const st = { nivel: 0, auto: false };   // nivel objetivo
+  let narrAuto = false;                    // narrador automático (se activa desde el mando)
+  const sensorReal = { dist: null };       // modo «sensor real»: distancia GPS al móvil zorra
+  const NARR_BANDA = [
+    ['Zona despejada. Podéis respirar.'],
+    ['Atención: leve olor a azufre.', 'El medidor de azufre se despierta.', 'Algo huele raro. Y no es el de al lado.'],
+    ['Zorra detectada en el radio de acción.', 'Zorra del demonio próxima. Mantengan la calma.', 'Se confirma presencia zorruna.'],
+    ['Peligro infernal. No hagáis contacto visual.', 'Nivel de zorra: preocupante. Evitad mirarla a los ojos.', 'El azufre se intensifica. Rezad lo que sepáis.'],
+    ['Zorra del demonio cerca. Que alguien llame a un cura.', 'Nivel de zorra: crítico. Evacuen la zona.', 'Ni de reojo. Repito: ni de reojo.'],
+    ['¡Alerta máxima!']
+  ];
   let shown = 0, activo = false, vista = 'medidor', sonido = true;
 
   /* ---------- canal de emparejado ---------- */
@@ -476,9 +664,9 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
     d.style.left = (Math.random() * 72 - 4) + '%';
     d.style.top = (Math.random() * 82 - 4) + '%';
     d.style.transform = 'rotate(' + (Math.random() * 24 - 12).toFixed(1) + 'deg)';
-    const b = document.createElement('b'); b.textContent = '⚠ ALERTA';
+    const b = document.createElement('b'); b.textContent = rnd(POP_TIT);
     const s = document.createElement('span'); s.textContent = rnd(MSGS);
-    const i = document.createElement('i'); i.textContent = 'ACEPTAR';
+    const i = document.createElement('i'); i.textContent = rnd(POP_BTN);
     d.append(b, s, i);
     $('pops').append(d);
     while ($('pops').children.length > 30) $('pops').firstChild.remove();
@@ -489,6 +677,8 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
     if (quiero && !efectos) {
       efectos = true;
       document.body.classList.add('alerta-on');
+      const sis = rnd(SISTEMA); $('sisTit').textContent = sis[0]; $('sisTxt').textContent = sis[1];
+      if (narrAuto) ZDM.voz.decir(rnd(['¡Alerta máxima! Zorra del demonio a cero metros.', 'No hagáis contacto visual. Repito: no hagáis contacto visual.', 'Medidor de azufre reventado. Corred, insensatos.', 'Esto no es un simulacro. La zorra está aquí.']), { cortar: true });
       $('themeColor').content = '#ff0033';
       sirenaOn();
       pop();
@@ -511,16 +701,17 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
     const antes = bandaIdx(st.nivel);
     st.nivel = v;
     const ahora = bandaIdx(v);
-    if (vista === 'medidor' && activo && ahora > antes && v < 100) { blip(440 + ahora * 160); vibrar(90); }
+    if (vista === 'medidor' && activo && ahora > antes && v < 100) { blip(440 + ahora * 160); vibrar(90); if (narrAuto) ZDM.voz.decir(rnd(NARR_BANDA[ahora]), { cortar: true }); }
     textos();
     syncEfectos();
     renderMando();
   }
+  let subBanda = -1, subT = 0;
   function textos() {
-    const b = BANDAS[bandaIdx(st.nivel)];
+    const i = bandaIdx(st.nivel), b = BANDAS[i];
     root.style.setProperty('--c', b.c);
     $('nivelTxt').textContent = b.txt;
-    $('nivelSub').textContent = b.sub;
+    if (i !== subBanda) { subBanda = i; subT = Date.now(); $('nivelSub').textContent = subBanda === 0 && !activo ? b.sub : rnd(SUBS[i]); }
     $('tubo').setAttribute('aria-valuenow', st.nivel);
   }
   let falsaT = [];
@@ -547,8 +738,16 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
       const r = Math.round(vis);
       $('pct').textContent = r + '%';
       const dist = Math.round(200 * Math.pow(1 - vis / 100, 2));
-      $('lDist').textContent = r >= 99 ? '¡0 m!' : dist + ' m';
-      $('lHz').textContent = Math.round(vis * 6.66) + ' Hz';
+      $('lDist').textContent = sensorReal.dist != null ? Math.round(sensorReal.dist) + ' m' : r >= 99 ? '¡0 m!' : dist + ' m';
+      // Cada 5 s la segunda lectura cambia entre la señal infernal y el consejo sobre el contacto visual.
+      if (Math.floor(t / 5000) % 2) {
+        $('lHzT').textContent = 'Contacto visual';
+        $('lHz').textContent = r < 30 ? 'Permitido' : r < 55 ? 'Mejor no' : r < 80 ? 'NO MIRAR' : 'NI DE REOJO';
+      } else {
+        $('lHzT').textContent = 'Señal infernal';
+        $('lHz').textContent = Math.round(vis * 6.66) + ' Hz';
+      }
+      if (Date.now() - subT > 7000 && SUBS[subBanda]) { subT = Date.now(); $('nivelSub').textContent = rnd(SUBS[subBanda]); }
       $('lAzufre').textContent = r + ' %';
       $('lZorras').textContent = r >= 99 ? '∞' : String(Math.floor(vis / 25));
     }
@@ -638,7 +837,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
     el.addEventListener('pointerup', fin, true);
     el.addEventListener('pointercancel', fin, true);
   }
-  gestoVertical(document, () => vista === 'medidor' && activo,
+  gestoVertical(document, () => vista === 'medidor' && activo && !bromaVisible(),
     v => { clearFalsa(); setNivel(v); });
 
   /* ---------- botones físicos: volumen (app Android), auriculares, pantalla de bloqueo ---------- */
@@ -697,58 +896,9 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
      Cada medidor tiene un canal aleatorio. Se conecta a dos servidores a la vez (si uno falla, sigue el otro)
      y descarta los mensajes repetidos. El último nivel del mando queda guardado (retain) para quien llegue tarde.
      Mensajes: mando → {k:'set',n,a} | {k:'falsa'} | {k:'ping'};  medidor → {k:'hola',n,a}. */
-  const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
-  const enc = new TextEncoder(), dec = new TextDecoder();
+  const BROKERS = ZDM.BROKERS;
 
-  function mqttCliente(url, alMsg, alEstado) {
-    let ws = null, buf = new Uint8Array(0), ping = 0, retry = 0, vivo = false, sub = null, cerrado = false, espera = 1500;
-    const str = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
-    const lenBytes = n => { const o = []; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; o.push(d); } while (n > 0); return o; };
-    const paquete = (h, cuerpo) => new Uint8Array([h, ...lenBytes(cuerpo.length), ...cuerpo]);
-    const tx = p => { if (ws && ws.readyState === 1) ws.send(p); };
-    function caido() { clearInterval(ping); buf = new Uint8Array(0); if (vivo) { vivo = false; alEstado(false); } }
-    function abrir() {
-      clearTimeout(retry);
-      if (cerrado || !sub || ws) return;
-      let yo;
-      try { yo = ws = new WebSocket(url, 'mqtt'); } catch (e) { ws = null; programar(); return; }
-      yo.binaryType = 'arraybuffer';
-      yo.onopen = () => { if (yo === ws) tx(paquete(0x10, [...str('MQTT'), 4, 0x02, 0, 60, ...str('zdm' + nuevoCodigo(12))])); };
-      yo.onmessage = e => {
-        if (yo !== ws) return;
-        const d = new Uint8Array(e.data), n = new Uint8Array(buf.length + d.length);
-        n.set(buf); n.set(d, buf.length); buf = n; leer();
-      };
-      yo.onclose = yo.onerror = () => { if (yo !== ws) return; ws = null; caido(); programar(); };
-    }
-    function programar() { clearTimeout(retry); if (cerrado) return; retry = setTimeout(abrir, espera); espera = Math.min(espera * 1.7, 15000); }
-    function leer() {
-      while (buf.length >= 2) {
-        let mult = 1, len = 0, i = 1, b;
-        do { if (i >= buf.length) return; b = buf[i++]; len += (b & 127) * mult; mult *= 128; } while (b & 128);
-        if (buf.length < i + len) return;
-        const tipo = buf[0] >> 4, flags = buf[0] & 15, cuerpo = buf.subarray(i, i + len);
-        buf = buf.slice(i + len);
-        if (tipo === 2) {                       // CONNACK
-          if (cuerpo[1] !== 0) { const w = ws; ws = null; caido(); if (w) w.close(); programar(); return; }
-          tx(paquete(0x82, [0, 1, ...str(sub), 0]));   // SUBSCRIBE QoS 0
-          vivo = true; espera = 1500; alEstado(true);
-          clearInterval(ping); ping = setInterval(() => tx(new Uint8Array([0xC0, 0])), 25000);
-        } else if (tipo === 3) {                // PUBLISH
-          let p = 2 + ((cuerpo[0] << 8) | cuerpo[1]);
-          if ((flags >> 1) & 3) p += 2;
-          try { alMsg(dec.decode(cuerpo.subarray(p)), !!(flags & 1)); } catch (e) {}
-        }
-      }
-    }
-    return {
-      get vivo() { return vivo; },
-      suscribir(t) { sub = t; cerrado = false; espera = 1500; abrir(); },
-      publicar(t, s, retain) { if (!vivo) return false; tx(paquete(0x30 | (retain ? 1 : 0), [...str(t), ...enc.encode(s)])); return true; },
-      cerrar() { cerrado = true; clearTimeout(retry); const w = ws; ws = null; caido(); if (w) w.close(); },
-      reintentar() { if (!cerrado && sub && !ws) { espera = 1500; abrir(); } }
-    };
-  }
+  const mqttCliente = ZDM.mqttCliente;   // en red.js (compartido con el juego)
 
   let clientes = [], canal = null, conn = 'sin', holaT = 0, huboConexion = false, conectarT = 0;
   let mandoVisto = false, medidorVisto = false, enviado = false, avisoEnvio = '';
@@ -819,6 +969,7 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
       }
       else if (m.k === 'falsa') { mandoVisto = true; if (m.edad < 20000) falsa(); }
       else if (m.k === 'ping') { mandoVisto = true; if (activo && m.edad < 30000) hola(); }
+      else if (!m.retenido) { mandoVisto = true; alBroma(m); }
     } else {
       if (m.k === 'hola') {
         medidorVisto = true;
@@ -902,7 +1053,6 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
       pedirWake();
       dDecena = Math.floor(st.nivel / 10);
     } else {
-      try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
       if (history.state && history.state.discreto) history.back();
     }
   }
@@ -936,6 +1086,270 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
 
   $('mSlider').addEventListener('input', e => { clearFalsa(); setNivel(e.target.value); enviarEstado(); });
   $('mSlider').addEventListener('change', e => { setNivel(e.target.value); enviarEstado(); });
+
+
+  /* ---------- bromas infernales (fase 3): llegan del mando y se ven en el medidor ---------- */
+  const FRASES_NARR = ['Nivel de zorra: crítico. Evacuen la zona.', 'Atención: se detecta una zorra del demonio próxima. No hagan contacto visual.',
+    'El medidor de azufre marca valores nunca vistos. Ni en el infierno.', 'Se ruega a los presentes que no miren a la zorra. Gracias.',
+    'Aviso: la zorra se ha puesto en línea.', 'Probabilidad de zorra en los próximos minutos: noventa y nueve por ciento.',
+    'Este dispositivo no se hace responsable de exorcismos mal hechos.', 'Detectado olor a azufre. Y a perfume caro. Mala combinación.',
+    'Repito: esto no es un gato.', 'Recalculando ruta para huir de la zorra.', 'La zorra del demonio les manda saludos.',
+    'Se recomienda caminar con naturalidad y silbar algo religioso.'];
+  const MENSAJES = ['¿Dónde estás? 😈', 'Te estoy viendo 👀', 'Bonita camiseta. Huele a azufre 🔥', 'Ya casi llego 🦊', 'No mires atrás 😘',
+    'Te he dejado un regalito en la puerta 🎁🔥', '¿Por qué no me contestas? Sé que lo has leído ✔✔', 'Esta noche cenamos en el infierno 🍽️',
+    'Escribiendo…', 'Te he añadido al grupo «Aquelarre 2026» 🔮', 'He visto que has visto mi story 👁️', 'Contacto visual en 3… 2… 1…'];
+  let fxObj = null;
+  const fx = () => { if (!ac || !sonido) return null; return fxObj || (fxObj = ZDM.efectos(ac, master)); };
+  const bromaVisible = () => ['llamada', 'aviso', 'camara', 'cebo', 'ojos'].some(id => !$(id).hidden);
+  function chip(t) { $('chip').hidden = !t; $('chip').textContent = t || ''; }
+
+  // Llamada entrante falsa: «Rechazar» no rechaza nada.
+  let tono = null, llIntentos = 0, llT = 0;
+  function llamada(on) {
+    clearTimeout(llT);
+    if (!on) { if (tono) tono.parar(); tono = null; vibrar(0); $('llamada').hidden = true; return; }
+    llIntentos = 0;
+    $('llSub').textContent = rnd(['móvil · Infierno, planta −9', 'móvil · a 3 metros de ti', 'FaceTime de audio · azufre HD', 'número oculto (pero sabes quién es)']);
+    $('llNo').style.transform = ''; $('llamada').hidden = false;
+    const f = fx(); if (f && !tono) tono = f.tonoLlamada();
+    vibrar([800, 400, 800, 400, 800, 400, 800, 400, 800]);
+    llT = setTimeout(() => llamada(false), 30000);
+  }
+  $('llNo').onclick = () => {
+    llIntentos++;
+    const frases = ['La zorra no acepta un no por respuesta', 'Botón poseído', 'Inténtalo otra vez, cariño', 'Rechazar no está en su vocabulario'];
+    toast(frases[(llIntentos - 1) % frases.length]);
+    $('llNo').style.transform = 'translate(' + (Math.random() * 120 - 60) + 'px,' + (-40 - Math.random() * 160) + 'px)';
+    if (llIntentos >= 4) $('llSi').click();
+  };
+  $('llSi').onclick = () => {
+    if (tono) tono.parar(); tono = null; vibrar(0);
+    $('llSub').textContent = '00:01 · llamada en curso';
+    const f = fx(); if (f) f.risa();
+    setTimeout(() => ZDM.voz.decir(rnd(['Hola, cariño. Te estoy viendo. No hagas contacto visual.', 'Soy la zorra del demonio. Gírate despacio.', 'Te llamo desde el infierno. Hay cobertura, sí.']), { tono: 0.2, velocidad: 0.85, cortar: true }), 1300);
+    clearTimeout(llT); llT = setTimeout(() => { $('llSub').textContent = 'Llamada finalizada'; setTimeout(() => llamada(false), 1200); }, 7000);
+  };
+
+  // Avisos falsos del sistema: todos los botones dicen que sí.
+  const AVISOS = {
+    ubicacion: { ic: '📍', t: '«Zorra del Demonio» quiere usar tu ubicación', p: 'Para encontrarte más rápido y presentarse en tu casa sin avisar.',
+      b: ['Permitir una vez', 'Permitir mientras duermes', 'Permitir siempre (y para siempre)'], r: 'Ubicación compartida con el infierno ✔ Llegará en 5 minutos.' },
+    bateria: { ic: '🔋', t: 'Batería poseída: 666 %', p: 'Tu batería está cargada de energía infernal. Desenchúfala antes de que se ría sola.',
+      b: ['Exorcizar batería', 'Ignorar (no recomendado)'], r: 'Exorcismo fallido. Batería: 667 % 🔥' },
+    contactos: { ic: '👥', t: '«Zorra del Demonio» quiere acceder a tus contactos', p: 'Para saludar a tu madre de tu parte.',
+      b: ['Permitir', 'Permitir con alegría'], r: 'Contactos enviados. Tu madre ya la conoce 🦊' },
+    actualizacion: { ic: '⚙️', t: 'Actualización disponible: iOzorra 6.6.6', p: 'Mejoras de rendimiento del azufre y corrección de errores de exorcismo.',
+      b: ['Instalar ahora', 'Instalar esta noche, mientras duermes'], r: 'Instalando… no apagues el móvil ni hagas contacto visual.' }
+  };
+  function aviso(tipo) {
+    const a = AVISOS[tipo] || AVISOS.ubicacion;
+    $('avIcono').textContent = a.ic; $('avTit').textContent = a.t; $('avTxt').textContent = a.p;
+    $('avBotones').replaceChildren(...a.b.map(txt => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = txt;
+      b.onclick = () => { $('aviso').hidden = true; toast(a.r); const f = fx(); if (f) f.ding(); };
+      return b;
+    }));
+    $('aviso').hidden = false;
+    const f = fx(); if (f) f.ding(); vibrar([60, 60, 60]);
+  }
+  let notiT = 0;
+  function notificacion(txt) {
+    $('notiTxt').textContent = txt || rnd(MENSAJES);
+    $('noti').hidden = true; void $('noti').offsetWidth; $('noti').hidden = false;
+    const f = fx(); if (f) f.ding(); vibrar([40, 80, 40]);
+    clearTimeout(notiT); notiT = setTimeout(() => { $('noti').hidden = true; }, 5500);
+  }
+  $('noti').addEventListener('pointerdown', e => { e.stopPropagation(); notificacion(); });
+  let ojosT = 0;
+  function ojos() {
+    $('ojosSub').textContent = rnd(['Ella sí te está mirando.', 'Mira al suelo. Al suelo he dicho.', 'Parpadea tres veces y reza.', 'Demasiado tarde: ya te ha visto.']);
+    $('ojos').hidden = false;
+    const f = fx(); if (f) f.aullido(); vibrar([300, 200, 300]);
+    clearTimeout(ojosT); ojosT = setTimeout(() => { $('ojos').hidden = true; }, 6000);
+  }
+  $('ojos').addEventListener('pointerdown', e => { e.stopPropagation(); });
+
+  /* Sensores del medidor: cámara, agitar, soplar y GPS. Como necesitan permiso y un toque (iPhone),
+     primero se enseña el «calibrador de azufre», y con ese toque se piden. */
+  const modos = { camara: false, agitar: false, soplar: false, gps: false };
+  let ceboPend = [];
+  function conCebo(fn, txt) {
+    ceboPend.push(fn);
+    $('ceboTxt').textContent = txt || 'Para medir con precisión, toca el botón y no sueltes el móvil.';
+    $('cebo').hidden = false;
+  }
+  $('ceboOk').onclick = () => { $('cebo').hidden = true; const p = ceboPend; ceboPend = []; p.forEach(f => f()); };
+  let camStream = null;
+  async function camara(on) {
+    modos.camara = on;
+    if (!on) { if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; $('camara').hidden = true; $('camCaja').hidden = true; return; }
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      $('camVideo').srcObject = camStream; $('camara').hidden = false; $('camCaja').hidden = true;
+      $('camTxt').textContent = 'ESCANEANDO AZUFRE…';
+      try { await $('camVideo').play(); } catch (e) {}
+    } catch (e) {
+      if (!camReintento) { camReintento = true; conCebo(() => camara(true), 'El sensor óptico de azufre necesita la cámara. Toca y permite.'); }
+      else { camReintento = false; modos.camara = false; toast('Sin cámara: la zorra se ha librado'); }
+    }
+  }
+  let camReintento = false;
+  function identificar() {
+    if ($('camara').hidden) return;
+    $('camCaja').hidden = false;
+    $('camCaja').querySelector('b').textContent = rnd(['ZORRA IDENTIFICADA 98 %', 'ZORRA DEL DEMONIO 99,9 %', 'AZUFRE CONFIRMADO 97 %', 'NO HAGAS CONTACTO VISUAL']);
+    $('camTxt').textContent = '⚠ OBJETIVO ZORRUNO ⚠';
+    const f = fx(); if (f) { f.blip(1200, 0.3); setTimeout(() => f.blip(1600, 0.3), 160); }
+    vibrar([200, 100, 400]);
+  }
+  $('camCerrar').onclick = () => camara(false);
+  $('camFoto').onclick = async () => {
+    const v = $('camVideo'); if (!v.videoWidth) return;
+    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+    const x = c.getContext('2d'); x.drawImage(v, 0, 0);
+    const w = c.width, h = c.height, m = Math.min(w, h);
+    if (!$('camCaja').hidden) {
+      x.strokeStyle = '#ff0033'; x.lineWidth = m / 90; x.strokeRect(w / 2 - m * 0.26, h * 0.45 - m * 0.31, m * 0.52, m * 0.62);
+      x.fillStyle = '#ff0033'; x.fillRect(w / 2 - m * 0.26, h * 0.45 - m * 0.31 - m * 0.07, m * 0.5, m * 0.07);
+      x.fillStyle = '#fff'; x.font = 'bold ' + Math.round(m * 0.045) + 'px sans-serif'; x.fillText($('camCaja').textContent, w / 2 - m * 0.25, h * 0.45 - m * 0.31 - m * 0.018);
+    }
+    x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(0, h - m * 0.08, w, m * 0.08);
+    x.fillStyle = '#ff5a1f'; x.font = 'bold ' + Math.round(m * 0.04) + 'px sans-serif'; x.fillText('Zorradeldemoniómetro · cámara infernal', m * 0.02, h - m * 0.025);
+    c.toBlob(async b => {
+      const file = new File([b], 'zorra-identificada.png', { type: 'image/png' });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Zorra identificada' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; a.click();
+    }, 'image/png');
+  };
+  // Exorcismo agitando / soplido: el nivel baja mientras agitas o soplas y vuelve a subir si paras.
+  let sensorMov = null, sensorMic = null, fuerzaExorcismo = 0, techo = 0, exorT = 0;
+  function bucleExorcismo() {
+    clearInterval(exorT);
+    if (!modos.agitar && !modos.soplar) { chip(''); return; }
+    techo = Math.max(st.nivel, 40);
+    exorT = setInterval(() => {
+      if (vista !== 'medidor' || !activo) return;
+      if (fuerzaExorcismo > 0.15) setNivel(st.nivel - Math.ceil(2 + fuerzaExorcismo * 6));
+      else if (st.nivel < techo) setNivel(st.nivel + 2);
+      fuerzaExorcismo *= 0.6;
+      if (st.nivel === 0 && Math.random() < 0.05) ZDM.voz.decir(rnd(['Exorcismo completado. De momento.', 'La zorra se retira. Volverá.']));
+    }, 300);
+    chip(modos.agitar && modos.soplar ? '🫨💨 Agita o sopla para exorcizar' : modos.agitar ? '🫨 Agita el móvil para exorcizar a la zorra' : '💨 Sopla al móvil para alejar a la zorra');
+  }
+  async function agitar(on) {
+    modos.agitar = on;
+    if (sensorMov) { sensorMov.parar(); sensorMov = null; }
+    if (on) {
+      const arrancar = async () => {
+        const p = await ZDM.sensores.permisosMovimiento();
+        if (!p.movimiento) { modos.agitar = false; toast('Sin sensor de movimiento: la zorra se ríe'); bucleExorcismo(); return; }
+        sensorMov = ZDM.sensores.movimiento(f => { if (f > fuerzaExorcismo) fuerzaExorcismo = f; });
+        bucleExorcismo();
+      };
+      if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) conCebo(arrancar, 'Agita suavemente el móvil para calibrar el medidor de azufre.'); else arrancar();
+      return;
+    }
+    bucleExorcismo();
+  }
+  async function soplar(on) {
+    modos.soplar = on;
+    if (sensorMic) { sensorMic.parar(); sensorMic = null; }
+    if (on) {
+      const arrancar = async () => {
+        if (!ac) initAudio();
+        try { sensorMic = await ZDM.sensores.soplido(ac, f => { if (f > fuerzaExorcismo) fuerzaExorcismo = f; }); bucleExorcismo(); }
+        catch (e) { modos.soplar = false; toast('Sin micrófono: no hay soplido que valga'); bucleExorcismo(); }
+      };
+      conCebo(arrancar, 'El medidor de azufre necesita oír el ambiente. Toca y permite el micrófono.');
+      return;
+    }
+    bucleExorcismo();
+  }
+  // Modo sensor real: el mando hace de zorra y manda su GPS; el medidor sube según la distancia de verdad.
+  let miPos = null, zorraPos = null, gpsT = 0;
+  function sensorGps(on) {
+    modos.gps = on; clearInterval(gpsT);
+    if (!on) { ZDM.sensores.pararGps(); sensorReal.dist = null; chip(''); return; }
+    const arrancar = () => {
+      ZDM.sensores.gps(p => { miPos = p; calcularSensor(); }, () => { toast('Sin GPS: el sensor real no funciona'); });
+      chip('📡 Sensor real: buscando a la zorra…');
+      gpsT = setInterval(() => { if (zorraPos && Date.now() - zorraPos.recibido > 30000) chip('📡 La zorra se ha escondido en el infierno'); }, 5000);
+    };
+    conCebo(arrancar, 'Calibrando la antena satánica. Toca y permite la ubicación.');
+  }
+  function calcularSensor() {
+    if (!modos.gps || !miPos || !zorraPos) return;
+    const d = ZDM.geo.distancia(miPos, zorraPos);
+    sensorReal.dist = d;
+    st.auto = false; clearFalsa();
+    setNivel(100 * (1 - (Math.max(5, Math.min(200, d)) - 5) / 195));
+    chip('📡 Sensor real: zorra a ' + Math.round(d) + ' m');
+  }
+  function pararBromas() {
+    llamada(false); $('aviso').hidden = true; $('noti').hidden = true; $('ojos').hidden = true; $('cebo').hidden = true; ceboPend = [];
+    camara(false); agitar(false); soplar(false); sensorGps(false); narrAuto = false; ZDM.voz.callar(); chip('');
+  }
+  function alBroma(m) {
+    if (vista !== 'medidor' || !activo || m.edad > 20000) return;
+    if (ac && ac.state !== 'running') ac.resume();
+    if (m.k === 'decir') { ZDM.voz.decir(String(m.txt || rnd(FRASES_NARR)).slice(0, 200), { cortar: true }); return; }
+    if (m.k === 'son') { const f = fx(); if (f && typeof f[m.s] === 'function' && /^(aullido|risa|campana|ding|cantico|polo)$/.test(m.s)) { f[m.s](); vibrar(m.s === 'polo' ? [500, 100, 500] : 80); } return; }
+    if (m.k === 'pos') { zorraPos = { lat: +m.lat, lon: +m.lon, acc: +m.acc, recibido: Date.now() }; calcularSensor(); return; }
+    if (m.k === 'modo') {
+      const on = !!m.on;
+      if (m.m === 'narrador') narrAuto = on;
+      else if (m.m === 'camara') camara(on);
+      else if (m.m === 'agitar') agitar(on);
+      else if (m.m === 'soplar') soplar(on);
+      else if (m.m === 'gps') sensorGps(on);
+      return;
+    }
+    if (m.k !== 'broma') return;
+    const b = m.b;
+    if (b === 'llamada') llamada(true);
+    else if (b === 'colgar') llamada(false);
+    else if (b === 'mensaje') notificacion(m.txt);
+    else if (b === 'ojos') ojos();
+    else if (b === 'identificar') identificar();
+    else if (b === 'parar') pararBromas();
+    else if (AVISOS[b]) aviso(b);
+  }
+
+  // Mando: botones de bromas
+  const modosMando = { narrador: false, camara: false, agitar: false, soplar: false };
+  document.querySelectorAll('[data-broma]').forEach(el => el.onclick = () => {
+    toque();
+    let b = el.dataset.broma;
+    if (b === 'ubicacion' && Math.random() < 0.4) b = rnd(['contactos', 'actualizacion', 'ubicacion']);
+    enviar({ k: 'broma', b });
+    if (b === 'parar') { Object.keys(modosMando).forEach(k => { modosMando[k] = false; }); gpsMando(false); pintarModos(); }
+  });
+  document.querySelectorAll('[data-son]').forEach(el => el.onclick = () => { toque(); enviar({ k: 'son', s: el.dataset.son }); });
+  document.querySelectorAll('[data-modo]').forEach(el => el.onclick = () => {
+    toque();
+    const m = el.dataset.modo; modosMando[m] = !modosMando[m];
+    enviar({ k: 'modo', m, on: modosMando[m] }); pintarModos();
+  });
+  function pintarModos() {
+    document.querySelectorAll('[data-modo]').forEach(el => el.setAttribute('aria-pressed', String(!!modosMando[el.dataset.modo])));
+    $('bGps').setAttribute('aria-pressed', String(gpsMandoOn));
+  }
+  $('nDecir').onclick = () => { toque(); enviar({ k: 'decir', txt: $('nTxt').value.trim() || $('nTxt').placeholder }); };
+  $('nTxt').addEventListener('keydown', e => { if (e.key === 'Enter') $('nDecir').click(); });
+  $('nAzar').onclick = () => { toque(); const f = rnd(FRASES_NARR); $('nTxt').placeholder = f; enviar({ k: 'decir', txt: f }); };
+  let gpsMandoOn = false, gpsMandoT = 0, gpsUlt = null;
+  function gpsMando(on) {
+    gpsMandoOn = on; clearInterval(gpsMandoT);
+    $('gpsInfo').hidden = !on;
+    if (!on) { ZDM.sensores.pararGps(); if (vista === 'mando' && canal) enviar({ k: 'modo', m: 'gps', on: false }); pintarModos(); return; }
+    $('gpsInfo').textContent = 'Buscando tu GPS… Ahora eres la zorra: el medidor sube cuanto más te acerques.';
+    ZDM.sensores.gps(p => { gpsUlt = p; $('gpsInfo').textContent = 'Eres la zorra 🦊 GPS ±' + Math.round(p.acc) + ' m. Acércate sin hacer contacto visual.'; },
+      () => { $('gpsInfo').textContent = 'No hay permiso de ubicación: actívalo en los ajustes del navegador.'; });
+    enviar({ k: 'modo', m: 'gps', on: true });
+    gpsMandoT = setInterval(() => { if (gpsUlt) enviar({ k: 'pos', lat: +gpsUlt.lat.toFixed(6), lon: +gpsUlt.lon.toFixed(6), acc: Math.round(gpsUlt.acc) }); }, 2000);
+    pintarModos();
+  }
+  $('bGps').onclick = () => { toque(); gpsMando(!gpsMandoOn); };
 
   /* ---------- pantalla de inicio: QR, compartir, instalar ---------- */
   function pintarQR() {
@@ -1037,6 +1451,8 @@ input[type=range]{width:100%;height:44px;accent-color:#ff2a2a}
     vibrar([200, 80, 200]);
   });
 
+  $('lema').textContent = rnd(LEMAS);
+  ZDM.pantallaCompleta();   // en cualquier vista (medidor, mando, inicio): al primer toque, pantalla completa
   pintarQR();
   ruta();
 }

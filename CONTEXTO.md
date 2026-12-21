@@ -29,20 +29,27 @@ Actualizado el 21-12-2026. En este archivo está todo lo necesario para seguir s
 En git se usa el correo noreply de GitHub; no poner datos personales en ningún sitio. El pie de los commits es el que indique el sistema en cada sesión (Co-Authored-By / Claude-Session).
 
 ## 3. Archivos
-- `index.html` (~1045 líneas): toda la app, con CSS y JS en línea dentro de un bloque `{ … }`.
+- `index.html` (~1500 líneas): medidor y mando, con CSS y JS en línea dentro de un bloque `{ … }`. Incluye el motor de bromas (fase 3).
   - Pantalla de inicio (`#inicio`).
   - Medidor (`#medidor`).
   - Mando (`#mando`).
   - Superposición del modo discreto (`#discreto`) y `#toast`.
+- `caza.html` + `caza.js`: el juego «Caza a la Zorra del Demonio» (fases 1, 2 y 4 del plan).
+- Módulos compartidos (cargan en las dos páginas, todo cuelga de `window.ZDM`):
+  - `red.js`: MQTT a mano (`ZDM.mqttCliente`, `ZDM.bus`).
+  - `cripto.js`: sala `ZORRA-XXXX-XXXX`, HKDF→AES-GCM, pruebas HMAC de captura en franjas de 10 s.
+  - `sonidos.js`: efectos sintetizados (`ZDM.efectos`) y narrador (`ZDM.voz`).
+  - `sensores.js`: GPS, brújula, movimiento, soplido, ultrasonido, Wake Lock, vibración y **`ZDM.pantallaCompleta()`** (pide pantalla completa en el primer toque, y en cada toque si se sale; no en botones `data-nofs` como Compartir; en iPhone no existe y se muestra el truco de «Añadir a pantalla de inicio»).
+- `jsqr.js` (+ `LICENSE-jsqr.txt`, Apache-2.0): lector de QR cuando no hay BarcodeDetector.
 - `qrcode.js`: qrcode-generator (MIT) incluido en el repo.
 - `sw.js`: service worker «primero la caché y se actualiza de fondo».
-  - **Subir `const V = 'zdm-vN'` en cada despliegue.** Ahora mismo es `zdm-v6`.
+  - **Subir `const V = 'zdm-vN'` en cada despliegue.** Ahora mismo es `zdm-v7`.
   - Los archivos nuevos se añaden a `BASE`.
 - `manifest.webmanifest`: PWA a pantalla completa, en vertical.
 - Iconos: `icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`.
 - `android/`: app WebView mínima.
-  - `AndroidManifest.xml`: paquete `es.zorro.demoniometro`, permisos INTERNET y VIBRATE, etiqueta «Zorrámetro».
-  - `src/es/zorro/demoniometro/MainActivity.java`.
+  - `AndroidManifest.xml`: paquete `es.zorro.demoniometro`, etiqueta «Zorrámetro»; permisos de internet, vibración, ubicación, cámara, micrófono y Bluetooth.
+  - `src/es/zorro/demoniometro/MainActivity.java`: modo inmersivo, teclas de volumen (`zdmTecla`; en la caza volumen + = ¡MARCO!), permisos de la web (`onGeolocationPermissionsShowPrompt`, `onPermissionRequest`) y Bluetooth (`ZorroApp.ble(id8)` anuncia/escanea el UUID `5a6f7272-612d-4465-6d6f-6e696f210001` y llama a `window.zdmBle(id, rssi)`).
   - `res/mipmap-xxxhdpi/ic_launcher.png`.
   - `build.sh`: compila sin Gradle con aapt2, javac, d8, zipalign y apksigner; API 34, minSdk 24.
 - `.github/workflows/android.yml`:
@@ -152,27 +159,16 @@ En la app Android se usa `ZorroApp.vibrar(json)`.
 5. Plan del juego «Caza a la Zorra del Demonio» en `PLAN-CAZA.md` (bad67e1).
 6. Cambio de nombre a «Zorradeldemoniómetro» y este `CONTEXTO.md`.
 7. Alojada también en **https://zorrademoniometro.rappul.boo** (Cloudflare) — probada de extremo a extremo: service worker, QR, mando↔medidor por MQTT (+20, ¡Zorra ya!, Calma), sin errores.
+8. **Fases 0–4 del plan hechas** (diciembre de 2026): módulos compartidos, juego de caza completo (`caza.html`), bromas del medidor, app Android con permisos y Bluetooth, acciones del workflow a v5, pantalla completa automática y mucho más humor (medidor de azufre, «no hagas contacto visual», «zorra del demonio próxima»). Pruebas CDP en verde: medidor+mando con todas las bromas y partida de 3 pestañas.
 
-No probado en móviles reales: teclas de volumen en la app, botones de auriculares y háptico de iOS. Pedir al usuario que lo pruebe si surge.
+No probado en móviles reales: teclas de volumen en la app, botones de auriculares, háptico de iOS, la caza en la calle, el Bluetooth de la app y el ultrasonido. Pedir al usuario que lo pruebe si surge.
 
 ## 7. Qué falta (en orden)
-1. **Construir el juego siguiendo `PLAN-CAZA.md`**, fase por fase:
-   - **Fase 0:** sacar `red.js`, `sonidos.js` y `sensores.js` y crear `cripto.js`, sin cambios visibles.
-   - **Fase 1:** el juego jugable.
-   - Después las fases 2, 3 y 4.
-
-   Cada fase tiene en el plan sus criterios de «terminado». Empezar por la primera que no esté hecha y marcarla aquí al acabar.
-2. **App Android para el juego:**
-   - permisos de ubicación y cámara;
-   - `onGeolocationPermissionsShowPrompt` y `onPermissionRequest`;
-   - permitir abrir `caza.html`.
-
-   Al hacer push en `android/**` se recompila sola.
-3. **Firma estable del APK.**
+1. **Partida real** con al menos un iPhone y un Android, en la calle y en casa (criterio final de la fase 1). Pedir al usuario que la pruebe y ajustar lo que falle (precisión del GPS, flecha, sonido con el modo silencio, Bluetooth de la app).
+2. **Firma estable del APK.**
    - Hoy cada compilación genera una clave nueva, así que para actualizar hay que desinstalar la app primero.
    - La solución es crear un keystore, guardarlo en un sitio seguro (por ejemplo `C:\Users\Raul\Documents\zorrodemoniometro-firma\`) y meterlo como secretos del repositorio: `ANDROID_KEYSTORE_B64` y `ANDROID_KEYSTORE_PASS`.
-   - El modo automático de Claude **bloqueó** esto. Hace falta pedir permiso explícito al usuario antes de crear los secretos.
-4. Opcional: actualizar las acciones del workflow (`checkout@v4` y `setup-java@v4` avisan de que Node 20 está obsoleto).
+   - Hace falta **permiso explícito** del usuario antes de crear los secretos.
 
 ## 8. Decisiones abiertas
 - **¿Ruta en la raíz `rappul.boo/zorrademoniometro` en vez del subdominio?** El usuario pidió «rappul.boo/zorrademoniometro o similar»; se hizo el subdominio porque la raíz no tiene DNS y ocuparla con esta app condicionaría el dominio entero (y el token de wrangler no puede editar DNS). Si lo quiere: dominio propio `rappul.boo` en el Worker sirviendo la app bajo `/zorrademoniometro/` (las rutas de la app son relativas, funciona) y redirigiendo `/` → preguntar antes.

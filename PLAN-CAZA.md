@@ -2,7 +2,7 @@
 
 Estado: **pendiente de construir**. Escrito el 21-12-2026. Antes de empezar, lee `CONTEXTO.md`: describe cómo está hecha la app hoy, qué funciona y las reglas del proyecto.
 
-Progreso: Fase 0 ☐ · Fase 1 ☐ · Fase 2 ☐ · Fase 3 ☐ · Fase 4 ☐
+Progreso: Fase 0 ☑ · Fase 1 ☑ (falta la partida real con móviles) · Fase 2 ☑ · Fase 3 ☑ · Fase 4 ☑ (salvo la firma estable, que espera permiso)
 
 Este documento es el plan completo para añadir un juego de proximidad al Zorradeldemoniómetro (pilla-pilla, Marco Polo, «encuentra a la zorra»). También recoge más bromas para el medidor. La prioridad es que funcione igual de bien en iPhone y en Android, con la menor fricción posible.
 
@@ -284,11 +284,12 @@ Se lanzan desde el mando y funcionan también en iPhone:
 
 ## 9. Fases y criterios de «terminado»
 
-### Fase 0: base común (sin cambios visibles)
+### Fase 0: base común (sin cambios visibles) ☑
 - Sacar `red.js`, `sonidos.js` y `sensores.js` de `index.html`, y crear `cripto.js`.
 - **Terminado cuando:** el medidor y el mando funcionan igual que hoy, con las mismas pruebas automáticas en verde.
 
-### Fase 1: juego jugable en iPhone y Android
+### Fase 1: juego jugable en iPhone y Android ☑
+> Hecho en `caza.html` + `caza.js`. Prueba automática de 3 pestañas en verde (crear, unirse, preparar, ventaja, radar, MARCO/POLO, carta, recarga a mitad, pillada por código, premios, revancha). **Falta la partida real en la calle** con un iPhone y un Android.
 - Crear y unirse por QR, sala de espera y «Preparar mi móvil».
 - Caza clásica con el radar por GPS, la flecha de brújula, MARCO/POLO y la captura por QR o código.
 - Modo interior, narrador básico, árbitro con relevo, recarga sin pérdida, cifrado.
@@ -298,14 +299,15 @@ Se lanzan desde el mando y funcionan también en iPhone:
   - una recarga en mitad de la partida no rompe nada;
   - una partida real con al menos 1 iPhone y 1 Android funciona en la calle y en casa.
 
-### Fase 2: más juego y más risas
+### Fase 2: más juego y más risas ☑
 - Cartas de poder; modos pilla-pilla, infección y varias zorras.
 - Repetición animada, zona con avisos y pausa de seguridad, detección de velocidad.
 
-### Fase 3: bromas del medidor (§8)
+### Fase 3: bromas del medidor (§8) ☑
+> Llamada que no se deja rechazar, avisos falsos (ubicación, batería, contactos, actualización), notificaciones, ojos, cámara infernal con «identificar» y captura, agitar y soplar para exorcizar, narrador, botonera de sonidos y modo «sensor real» por GPS del mando.
 - Llamada falsa, avisos falsos, cámara infernal, agitar, soplar, botonera y narrador.
 
-### Fase 4: extras solo para Android (app)
+### Fase 4: extras solo para Android (app) ☑ (menos la firma estable)
 - Proximidad por Bluetooth entre móviles con la app: se anuncian y escanean entre sí por intensidad de señal. Da un «caliente/frío» sin GPS ni internet, en interiores.
 - Ultrasonido experimental (~18,5 kHz) para el «te quemas» en la misma habitación.
 - Firma estable del APK, que necesita guardar la clave como secreto del repositorio (pendiente de permiso).

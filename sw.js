@@ -1,6 +1,6 @@
 // Guarda la app en el móvil para que abra sin cobertura.
-const V = 'zdm-v6';
-const BASE = ['./', './index.html', './qrcode.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const V = 'zdm-v7';
+const BASE = ['./', './index.html', './qrcode.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './red.js', './cripto.js', './sonidos.js', './sensores.js', './jsqr.js', './caza.html', './caza.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));

@@ -10,6 +10,24 @@ Detector portátil de zorras del demonio. Una broma: un medidor que se llena de 
 2. Para usar otro móvil como mando, escanea con su cámara el código QR de la pantalla de inicio, o envíale el enlace con **Enviar el enlace del mando**.
 3. Opcional: añádelo a la pantalla de inicio (Android: «Instalar como app»; iPhone: Compartir → «Añadir a pantalla de inicio»). Así abre a pantalla completa y funciona sin cobertura.
 
+## El juego: Caza a la Zorra del Demonio
+
+Desde la pantalla de inicio, **🦊 Jugar: Caza a la Zorra** (o `caza.html`). Uno crea la sala, los demás escanean el QR. Una zorra se esconde y los exorcistas la buscan con el **medidor de azufre**, que funciona con el GPS: cuanto más cerca, más se llena (y más te pide que no hagas contacto visual). Tienen una flecha que miente un poco, el botón **¡MARCO!** que hace gritar «¡POLO!» al móvil de la zorra, y cartas de poder. Para pillarla hay que escanear el QR de su pantalla o teclear su código.
+
+- Modos: clásica, pilla-pilla (la maldición pasa de mano) e infección.
+- Lugar: casa, parque o barrio (cambia el tamaño de la zona y la ventaja).
+- Al final: informe del exorcismo con mapa animado, premios absurdos y revancha.
+- Todo va cifrado con el código de la sala; nadie más ve las posiciones.
+- La app de Android añade Bluetooth (a menos de 3 m la zorra se delata) y volumen + = ¡MARCO!.
+
+## Bromas del mando
+
+El mando también tiene una botonera de bromas para el medidor: llamada entrante del Infierno que no se deja rechazar, avisos falsos, ojos que miran, cámara infernal que «identifica» zorras, agitar o soplar para exorcizar, narrador y modo **sensor real** (el medidor sube cuando el mando se acerca de verdad, por GPS).
+
+## Pantalla completa
+
+Se pone sola al primer toque en cualquier móvil u ordenador. En iPhone Safari no deja a las webs hacerlo: Compartir → «Añadir a pantalla de inicio» y ábrelo desde ahí.
+
 ## Sin cobertura
 
 El mando necesita internet. El medidor, no: tiene gestos secretos.
@@ -23,7 +41,7 @@ El mando necesita internet. El medidor, no: tiene gestos secretos.
 
 ## Cómo funciona
 
-- Un único `index.html`, sin dependencias salvo `qrcode.js` (Kazuhiko Arase, licencia MIT).
+- Web estática sin compilar: `index.html` (medidor y mando), `caza.html` (juego) y módulos compartidos (`red.js`, `cripto.js`, `sonidos.js`, `sensores.js`). Dependencias incluidas: `qrcode.js` (Kazuhiko Arase, MIT) y `jsqr.js` (Cosmo Wolfe, Apache-2.0).
 - El mando y el medidor se comunican por MQTT sobre WebSocket a través de servidores públicos gratuitos (HiveMQ y EMQX, los dos a la vez). Cada medidor usa un canal aleatorio; solo viajan números del 0 al 100.
 - `sw.js` guarda la app en el móvil para abrirla sin red.
 
