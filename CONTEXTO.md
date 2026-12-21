@@ -19,7 +19,8 @@ Actualizado el 21-12-2026. En este archivo está todo lo necesario para seguir s
 |---|---|
 | Código local | `C:\Users\Raul\Documents\zorrodemoniometro\` |
 | Repositorio (público) | https://github.com/Raulahsk/zorrodemoniometro (rama `main`) |
-| Web en producción (GitHub Pages, raíz de main) | https://raulahsk.github.io/zorrodemoniometro/ |
+| **Web principal (Cloudflare, dominio del usuario)** | **https://zorrademoniometro.rappul.boo/** (Worker de archivos estáticos «zorrademoniometro», cuenta Cloudflare del usuario; también https://zorrademoniometro.zorrodemoniometro.workers.dev) |
+| Web espejo (GitHub Pages, raíz de main) | https://raulahsk.github.io/zorrodemoniometro/ (la usa la app Android) |
 | Mando | la misma URL con `#mando-<canal>` (sale en el QR de la pantalla de inicio) |
 | APK Android | https://github.com/Raulahsk/zorrodemoniometro/releases/download/app/zorrodemoniometro.apk (release `app`) |
 | Plan del juego pendiente | `PLAN-CAZA.md` (este repo) |
@@ -48,6 +49,11 @@ En git se usa el correo noreply de GitHub; no poner datos personales en ningún 
   - se dispara al hacer push que toque `android/**` (o con workflow_dispatch);
   - compila, firma y sube el APK a la release `app` con `--clobber`.
 - `version-claude-artifact.html`: primera versión, la que se hizo como artifact de claude.ai. Es antigua y no se usa.
+- `wrangler.jsonc`, `deploy-cloudflare.sh`, `_headers`: despliegue en Cloudflare. **Tras cada cambio en la web: `bash deploy-cloudflare.sh`** (copia los archivos web a `dist/` y hace `wrangler deploy`). GitHub Pages se actualiza solo con el push.
+  - Requiere wrangler con sesión (`npx wrangler login`, ya hecho en este PC; los tokens están en `%APPDATA%\xdg.config\.wrangler\config\default.toml`).
+  - Ojo: si existe la carpeta `C:\Users\Raul\.wrangler`, wrangler la usa y «pierde» la sesión → borrarla. Si wrangler dice «not authenticated» aunque el token sea válido, funcionó exportar `CLOUDFLARE_API_TOKEN` (el oauth_token de ese archivo, sin imprimirlo) y `CLOUDFLARE_ACCOUNT_ID`.
+  - Cloudflare Pages ya no crea proyectos nuevos (los delega a Workers): por eso es un Worker con `assets`. Al añadir archivos web nuevos, incluirlos en la línea `cp` del script y en `BASE` de `sw.js`.
+  - El dominio rappul.boo (DNS en Cloudflare) también aloja `alumnos.rappul.boo` y `pruebas.rappul.boo` (proyectos Pages del usuario, no tocar). La raíz `rappul.boo` no tiene web.
 - `README.md`, `PLAN-CAZA.md`, este `CONTEXTO.md`.
 
 ## 4. Cómo funciona (lo importante para tocarlo)
@@ -135,7 +141,8 @@ En la app Android se usa `ZorroApp.vibrar(json)`.
 - Las pruebas anteriores estaban en la carpeta temporal de la sesión (`…\Temp\claude\s\…\scratchpad\cdp.mjs`, `swipe.mjs`, `slider2.mjs`). Puede que se hayan borrado: si es así, rehacerlas.
 - Abrir el medidor y el mando en dos pestañas para comprobar la sincronización real por MQTT.
 - Al terminar, parar solo los procesos que se hayan arrancado.
-- Después del push, comprobar que la web en producción sirve la nueva versión de `sw.js`.
+- Después del push y de `bash deploy-cloudflare.sh`, comprobar que las dos webs (rappul.boo y github.io) sirven la nueva versión de `sw.js`.
+- Ojo en las pruebas CDP: las pestañas en segundo plano no animan (`requestAnimationFrame` parado); usar `Page.bringToFront` antes de leer `#pct`.
 
 ## 6. Qué está hecho (historial)
 1. **Medidor, mando por QR, PWA sin red, sonido y vibración** (commit 800359a).
@@ -144,6 +151,7 @@ En la app Android se usa `ZorroApp.vibrar(json)`.
 4. Se recuperó el diseño anterior y el slider horizontal en directo se añadió debajo de los botones (5f47088).
 5. Plan del juego «Caza a la Zorra del Demonio» en `PLAN-CAZA.md` (bad67e1).
 6. Cambio de nombre a «Zorradeldemoniómetro» y este `CONTEXTO.md`.
+7. Alojada también en **https://zorrademoniometro.rappul.boo** (Cloudflare) — probada de extremo a extremo: service worker, QR, mando↔medidor por MQTT (+20, ¡Zorra ya!, Calma), sin errores.
 
 No probado en móviles reales: teclas de volumen en la app, botones de auriculares y háptico de iOS. Pedir al usuario que lo pruebe si surge.
 
@@ -167,6 +175,8 @@ No probado en móviles reales: teclas de volumen en la app, botones de auricular
 4. Opcional: actualizar las acciones del workflow (`checkout@v4` y `setup-java@v4` avisan de que Node 20 está obsoleto).
 
 ## 8. Decisiones abiertas
+- **¿Ruta en la raíz `rappul.boo/zorrademoniometro` en vez del subdominio?** El usuario pidió «rappul.boo/zorrademoniometro o similar»; se hizo el subdominio porque la raíz no tiene DNS y ocuparla con esta app condicionaría el dominio entero (y el token de wrangler no puede editar DNS). Si lo quiere: dominio propio `rappul.boo` en el Worker sirviendo la app bajo `/zorrademoniometro/` (las rutas de la app son relativas, funciona) y redirigiendo `/` → preguntar antes.
+- ¿Apuntar la app Android a rappul.boo en vez de github.io? (`MainActivity.java`, se recompila sola al hacer push).
 - **¿Renombrar también la URL y el repositorio a `zorradeldemoniometro`?** No se ha hecho. GitHub Pages **no redirige** al renombrar, así que dejarían de funcionar:
   - los QR y enlaces ya compartidos;
   - las apps instaladas en la pantalla de inicio;

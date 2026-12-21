@@ -2,7 +2,7 @@
 
 Detector portátil de zorras del demonio. Una broma: un medidor que se llena de abajo arriba y, al llegar al tope, se vuelve loco con sirenas, vibración, pantalla roja y ventanas de alerta.
 
-**Ábrelo:** https://raulahsk.github.io/zorrodemoniometro/
+**Ábrelo:** https://zorrademoniometro.rappul.boo/ (espejo: https://raulahsk.github.io/zorrodemoniometro/)
 
 ## Cómo se usa
 

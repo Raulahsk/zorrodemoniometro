@@ -1,0 +1,8 @@
+// Despliegue en Cloudflare (Worker solo con archivos estáticos) → https://zorrademoniometro.rappul.boo
+{
+  "name": "zorrademoniometro",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "zorrademoniometro.rappul.boo", "custom_domain": true }],
+  "workers_dev": true
+}
